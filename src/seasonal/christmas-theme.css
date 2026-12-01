@@ -1,0 +1,49 @@
+/* Tema de Natal. Tudo depende de .app[data-season], que só existe nas quatro telas e com o tema ligado
+   (src/config/seasonalTheme.ts). Nada aqui altera os estilos padrão. */
+.app[data-season] { --natal-ouro: #e9b95f; --natal-brilho: #ff550033; --natal-borda: #e9b95f59; }
+html[data-theme='light'] .app[data-season] { --natal-ouro: #a87418; --natal-brilho: #ff55001f; --natal-borda: #a8741859; }
+
+/* botão de pausar a neve, na mesma linha do modo claro/escuro. Fica no menu, fora das quatro telas. */
+.appearance-row { display: flex; align-items: stretch; gap: 6px; }
+.appearance-row .appearance-options { flex: 1; }
+.appearance-row .snow-toggle { flex: none; width: 46px; margin-left: 6px; }
+
+/* neve: abaixo do cabeçalho (30), do menu inferior (35) e das janelas; nunca recebe toques */
+.season-snow { position: fixed; inset: 0; z-index: 20; width: 100%; height: 100%; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .season-snow { display: none; } }
+
+.season-badge { display: flex; align-items: center; gap: 8px; width: fit-content; margin: 14px 0 10px; padding: 4px 14px 4px 6px; border: 1px solid var(--natal-borda, var(--border)); border-radius: 999px; background: #e9b95f1a; color: var(--text); font: 700 11px/1.3 'Plus Jakarta Sans', Inter, sans-serif; letter-spacing: .04em; }
+.season-badge img { width: 26px; height: 26px; object-fit: contain; }
+
+/* ---------- Início ---------- */
+.app[data-season='inicio'] .home-hero { position: relative; border-color: var(--natal-borda); box-shadow: 0 18px 46px -26px #ff550099; }
+.app[data-season='inicio'] .home-hero-art { border-color: var(--natal-borda); }
+.app[data-season='inicio'] .home-hero-art img { width: 100%; }
+.app[data-season='inicio'] .home-hero-art img:only-child { filter: saturate(.95) brightness(.96); }
+.app[data-season='inicio'] .home-hero-art.lit img:only-child { filter: saturate(1.1) brightness(1.08) drop-shadow(0 6px 22px #ff550080); }
+.app[data-season='inicio'] .home-card, .app[data-season='inicio'] .home-game { position: relative; border-color: var(--natal-borda); }
+/* neve acumulada no topo dos cartões principais */
+.app[data-season='inicio'] :is(.home-hero, .home-card, .home-game)::after { content: ''; position: absolute; z-index: 1; top: -4px; left: 7%; width: min(230px, 52%); height: 17px; background: url('/natal/neve-card.webp') center top / 100% 100% no-repeat; opacity: .72; pointer-events: none; }
+.app[data-season='inicio'] :is(.home-card, .home-game)::after { top: -1px; }
+.app[data-season='inicio'] .home-card:nth-child(even)::after, .app[data-season='inicio'] .home-game:nth-child(even)::after { left: auto; right: 6%; transform: scaleX(-1); }
+html[data-theme='light'] .app[data-season='inicio'] :is(.home-hero, .home-card, .home-game)::after { filter: drop-shadow(0 2px 3px #5b6b7d59); }
+.app[data-season] .home-card-art img[src^='/natal/'] { width: 100%; height: 100%; padding: 4px; object-fit: contain; }
+
+/* ---------- Devocionais: luz quente só em volta do cabeçalho e das etapas ---------- */
+.app[data-season='devocionais'] .reading-v2 .guided-steps button[aria-current=step] { box-shadow: 0 0 0 1px var(--natal-borda), 0 10px 28px var(--natal-brilho); }
+.app[data-season='devocionais'] .reading-v2 .guided-art { border-color: var(--natal-borda); box-shadow: 0 14px 34px var(--natal-brilho); }
+.app[data-season='devocionais'] .reading-v2 .guided-art img[src^='/natal/'] { width: 100%; }
+.app[data-season='devocionais'] .library-card { border-color: var(--natal-borda); }
+
+/* ---------- Bíblia: só o cabeçalho ---------- */
+.app[data-season='biblia'] .bible-hero { position: relative; isolation: isolate; }
+.app[data-season='biblia'] .bible-hero-art { border-color: var(--natal-borda); padding: 4px; object-fit: contain; }
+/* o ramo fica atrás e acima do conteúdo do cabeçalho, sem encostar nos controles */
+.app[data-season='biblia'] .bible-hero::before { content: ''; position: absolute; z-index: -1; top: -46px; right: clamp(170px, 19vw, 250px); width: clamp(92px, 13vw, 160px); aspect-ratio: 242 / 248; background: url('/natal/ramo.webp') center / contain no-repeat; opacity: .9; pointer-events: none; }
+@media (max-width: 650px) { .app[data-season='biblia'] .bible-hero::before { top: -34px; right: 98px; width: 80px; opacity: .8; } }
+
+/* ---------- Minha Jornada ---------- */
+.app[data-season='jornada'] .journey-v2 .consistency, .app[data-season='jornada'] .journey-v2 .journey-last { border-color: var(--natal-borda); }
+.app[data-season='jornada'] .consistency-flame { padding: 2px; border-color: var(--natal-borda); }
+.app[data-season='jornada'] .journey-v2 .journey-badges .badge-earned { border-color: var(--natal-ouro); box-shadow: 0 10px 30px var(--natal-brilho), inset 0 0 0 1px var(--natal-borda); }
+.app[data-season='jornada'] .journey-last-art[src^='/natal/'] { width: 96px; height: 96px; padding: 4px; object-fit: contain; }

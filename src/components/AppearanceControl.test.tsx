@@ -1,4 +1,4 @@
-import { act, render, screen } from '@testing-library/react'
+import { act, render, screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import App from '../App'
@@ -16,7 +16,7 @@ describe('seletor de aparência acessível', () => {
     const group = screen.getByRole('group', { name: 'Aparência' })
     expect(group).toBeVisible()
     expect(group).not.toHaveTextContent(/\S/)
-    expect(screen.getAllByRole('button').map(button => button.getAttribute('aria-label'))).toEqual(['Claro', 'Escuro', 'Sistema'])
+    expect(within(group).getAllByRole('button').map(button => button.getAttribute('aria-label'))).toEqual(['Claro', 'Escuro', 'Sistema'])
     expect(pressed('Escuro')).toBeVisible()
     await user.tab()
     expect(screen.getByRole('button', { name: 'Claro' })).toHaveFocus()

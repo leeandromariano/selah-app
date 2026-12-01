@@ -1,6 +1,7 @@
 import { useId, useSyncExternalStore } from 'react'
 import type { ReactNode } from 'react'
 import type { AppearancePreference } from '../appearance/store'
+import { SnowToggle } from '../seasonal/SnowToggle'
 
 const icon = (children: ReactNode) => <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{children}</svg>
 const options: { value: AppearancePreference; label: string; icon: ReactNode }[] = [
@@ -14,9 +15,9 @@ export function AppearanceControl() {
   const state = useSyncExternalStore(store.subscribe, store.getSnapshot)
   const note = useId()
   return <div className="appearance-control">
-    <div className="appearance-options" role="group" aria-label="Aparência" aria-describedby={!state.persistent ? note : undefined}>
+    <div className="appearance-row"><div className="appearance-options" role="group" aria-label="Aparência" aria-describedby={!state.persistent ? note : undefined}>
       {options.map(option => <button key={option.value} type="button" className="appearance-option" aria-label={option.label} title={option.label} aria-pressed={state.preference === option.value} onClick={() => store.setPreference(option.value)}>{option.icon}</button>)}
-    </div>
+    </div><SnowToggle /></div>
     {!state.persistent && <small id={note} role="status">Sua escolha vale nesta aba. O navegador não permitiu salvá-la.</small>}
   </div>
 }

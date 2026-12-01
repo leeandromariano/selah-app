@@ -5,6 +5,7 @@ import { createConsistencyRepository, consistencyMessage } from '../consistency/
 import type { Consistency, ConsistencyDay } from '../consistency/repository'
 import { calendarWeeks, dayLabel, monthDays, monthLabel, presenceWeek, shiftMonth } from '../consistency/calendar'
 import { Icon } from './UI'
+import { seasonArt } from '../config/seasonalTheme'
 
 const repository = createConsistencyRepository(supabase)
 const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
@@ -73,7 +74,7 @@ function ConsistencyView({ refreshKey, showHistory, compact, lead, cta }: { refr
     : prior?.month === priorMonth ? prior.days : []
   const week = data && compact ? presenceWeek(data.server_today, data.days, earlierDays) : []
   if (compact) return <section className="coram-presence home-hero" aria-label="Sua presença diária" aria-busy={pending}>
-    <span className={`home-hero-art ${data?.today_completed ? 'lit' : ''}`} aria-hidden="true"><img src="/home/flame.webp" alt="" width="176" height="176" decoding="async" /></span>
+    <span className={`home-hero-art ${data?.today_completed ? 'lit' : ''}`} aria-hidden="true"><img src={seasonArt('/home/flame.webp', 'lanterna')} alt="" width="176" height="176" decoding="async" /></span>
     <div className="home-hero-main">
       {lead ?? <div className="eyebrow">UM DIA DE CADA VEZ</div>}
       <div className="home-hero-actions"><h2 className="home-streak"><Icon name="flame" />{data ? data.current_streak > 0 ? `Dia ${data.current_streak} na Presença` : 'Seu primeiro dia na Presença' : 'Sua presença diária'}</h2>{cta}</div>
@@ -89,7 +90,7 @@ function ConsistencyView({ refreshKey, showHistory, compact, lead, cta }: { refr
     {data && <>
       <div className="consistency-layout">
         <div className="consistency-summary">
-          <div className="consistency-current"><img className="consistency-flame" src="/home/flame.webp" alt="" width="96" height="96" decoding="async" /><div><span>Ofensiva atual</span><p><strong>{data.current_streak}</strong> {data.current_streak === 1 ? 'dia na sequência' : 'dias na sequência'}</p></div></div>
+          <div className="consistency-current"><img className="consistency-flame" src={seasonArt('/home/flame.webp', 'chama')} alt="" width="96" height="96" decoding="async" /><div><span>Ofensiva atual</span><p><strong>{data.current_streak}</strong> {data.current_streak === 1 ? 'dia na sequência' : 'dias na sequência'}</p></div></div>
           <p className="consistency-message" role="status">{statusMessage(data)}</p>
           <span className="consistency-today">Hoje: {data.today_completed ? 'concluído ✓' : 'pendente'}</span>
           <dl className="consistency-totals">

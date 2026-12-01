@@ -5,6 +5,7 @@ import { chapterHref, dayChapters, progressPercent } from '../reading/plans'
 import type { useReadingPlans } from '../reading/useReadingPlans'
 import { ChristmasVerseShare } from './ChristmasVerseShare'
 import '../christmas.css'
+import { seasonArt } from '../config/seasonalTheme'
 
 // Hora atual, conferida a cada 30s e ao voltar para a tela: o capítulo das 9h aparece sem precisar recarregar.
 function useClock(now: () => number) {
@@ -40,7 +41,7 @@ export function ChristmasPlan({ state, now = Date.now, source, canLeave = false 
         <h2 id="xmas-title">A história de <em>Jesus</em></h2>
         <p>Do anúncio do nascimento à ressurreição: um capítulo do Evangelho de Lucas por dia, de 1º a 24 de dezembro. Cada capítulo é liberado às 9h, no horário de Brasília.</p>
       </div>
-      <span className="xmas-art" aria-hidden="true"><img src="/home/palavra.webp" alt="" width="180" height="180" loading="lazy" decoding="async" /><i>✦</i></span>
+      <span className="xmas-art" aria-hidden="true"><img src={seasonArt('/home/palavra.webp', 'livro')} alt="" width="180" height="180" loading="lazy" decoding="async" /><i>✦</i></span>
     </div>
 
     {!enrollment && <div className="xmas-invite">
