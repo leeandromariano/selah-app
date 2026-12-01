@@ -25,9 +25,9 @@ function fakeServer(initial: PlanEnrollment[] = [], fail?: string) {
 }
 
 describe('planos de leitura: Home', () => {
-  it('mostra os dois planos com o de 1 ano em destaque e deixa entrar sem sair da Home', async () => {
+  it('fora da temporada de Natal, mostra os planos com o de 1 ano em destaque e deixa entrar sem sair da Home', async () => {
     const { repo, rpc } = fakeServer()
-    render(<HomeReadingPlans repo={repo} />)
+    render(<HomeReadingPlans repo={repo} now={() => Date.parse('2027-02-01T12:00:00-03:00')} />)
     const year = await screen.findByRole('article', { name: 'A Bíblia toda em 1 ano' })
     const nt = screen.getByRole('article', { name: 'Novo Testamento em 3 meses' })
     expect(screen.getByRole('article', { name: 'Antigo Testamento em 5 meses' })).toBeVisible()

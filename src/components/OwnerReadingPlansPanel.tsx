@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { supabase } from '../lib/supabase'
 import { createOwnerReadingPlansRepository, planStatus } from '../owner/readingPlans'
 import type { OwnerPlans } from '../owner/readingPlans'
-import { planOrder, plans } from '../reading/plans'
+import { allPlanIds, plans } from '../reading/plans'
 import type { PlanId } from '../reading/plans'
 
 const repository = createOwnerReadingPlansRepository(supabase)
@@ -31,7 +31,7 @@ export function OwnerReadingPlansPanel() {
     </>}
     <form className="community-search" onSubmit={e => { e.preventDefault(); setQuery(search); setPage(0); setAttempt(n => n + 1) }}>
       <label>Buscar leitor no plano<input maxLength={25} value={search} onChange={e => setSearch(e.target.value)} /></label>
-      <label>Plano<select value={plan} onChange={e => { setPlan(e.target.value as PlanId | ''); setPage(0) }}><option value="">Todos os planos</option>{planOrder.map(id => <option key={id} value={id}>{plans[id].short}</option>)}</select></label>
+      <label>Plano<select value={plan} onChange={e => { setPlan(e.target.value as PlanId | ''); setPage(0) }}><option value="">Todos os planos</option>{allPlanIds.map(id => <option key={id} value={id}>{plans[id].short}</option>)}</select></label>
       <button className="button secondary">Buscar nos planos</button>
     </form>
     {pending && <p role="status">Carregando planos de leitura…</p>}

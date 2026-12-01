@@ -14,8 +14,10 @@ function loadImage(src: string) {
     image.src = src
   })
 }
-export function DevotionalShareCard({ id, title, phrase, author, reference, link, onShared }: {
+export function DevotionalShareCard({ id, title, phrase, author, reference, link, onShared, label, credit, maxLines, fileBase, shareText }: {
   id: string; title: string; phrase?: string | null; author?: string | null; reference: string; link: string; onShared?: () => void
+  // usados pelo versículo destaque dos planos de leitura; sem eles, é o card do devocional
+  label?: string; credit?: string; maxLines?: number; fileBase?: string; shareText?: string
 }) {
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState('')
@@ -24,7 +26,7 @@ export function DevotionalShareCard({ id, title, phrase, author, reference, link
   const [art, setArt] = useState<CardArt | undefined>()
   const previews = useRef<Record<string, HTMLCanvasElement | null>>({})
   const validReference = parseReference(reference)
-  const fileName = `coram-devocional-${id}-story-${theme === 'paper' ? 'claro' : 'escuro'}.png`
+  const fileName = `${fileBase ?? `coram-devocional-${id}`}-story-${theme === 'paper' ? 'claro' : 'escuro'}.png`
 
   // Desenha o card de Story (1080 × 1920) no canvas dado; o mesmo desenho serve à prévia e à imagem compartilhada.
   function draw(canvas: HTMLCanvasElement, version: CardTheme = theme) {
@@ -32,7 +34,7 @@ export function DevotionalShareCard({ id, title, phrase, author, reference, link
     canvas.width = dimensions.width; canvas.height = dimensions.height
     const context = canvas.getContext('2d')
     if (!context) return false
-    drawDevotionalCard(context, { title, phrase, author, reference, format: 'story', theme: version, art })
+    drawDevotionalCard(context, { title, phrase, author, reference, format: 'story', theme: version, art, label, credit, maxLines })
     return true
   }
 
@@ -60,7 +62,7 @@ export function DevotionalShareCard({ id, title, phrase, author, reference, link
     })()
     return () => { live = false }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [title, phrase, author, reference, link, validReference, art])
+  }, [title, phrase, author, reference, link, validReference, art, label, credit, maxLines])
 
   async function saveCanvas(canvas: HTMLCanvasElement) {
     const blob = await new Promise<Blob | null>(resolve => canvas.toBlob(resolve, 'image/png'))
@@ -89,7 +91,7 @@ export function DevotionalShareCard({ id, title, phrase, author, reference, link
       const bytes = Uint8Array.from(binary, character => character.charCodeAt(0))
       const file = new File([bytes], fileName, { type: 'image/png' })
       if (!navigator.canShare({ files: [file] })) { await saveCanvas(canvas); return }
-      await navigator.share({ files: [file], title: `Coram · ${title}`, text: `${phrase?.trim() || title}\n\nLeia no Coram: ${link}` })
+      await navigator.share({ files: [file], title: `Coram · ${title}`, text: shareText ?? `${phrase?.trim() || title}\n\nLeia no Coram: ${link}` })
       setMessage('Imagem enviada ao menu de compartilhamento.')
       onShared?.()
     } catch (error) {

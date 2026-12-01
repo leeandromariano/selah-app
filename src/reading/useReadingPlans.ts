@@ -14,6 +14,8 @@ export function useReadingPlans(repo: PlansRepository = defaultRepository) {
   const [enrollments, setEnrollments] = useState<PlanEnrollment[] | null>(null)
   const [loadError, setLoadError] = useState('')
   const [actionError, setActionError] = useState('')
+  // plano da última ação, para o aviso de erro aparecer junto de quem falhou
+  const [errorPlan, setErrorPlan] = useState<PlanId | null>(null)
   const [busy, setBusy] = useState<PlanId | null>(null)
 
   useEffect(() => {
@@ -23,7 +25,7 @@ export function useReadingPlans(repo: PlansRepository = defaultRepository) {
   }, [repo])
 
   const run = useCallback(async (plan: PlanId, action: () => Promise<PlanEnrollment | void>) => {
-    setBusy(plan); setActionError('')
+    setBusy(plan); setActionError(''); setErrorPlan(plan)
     try {
       const saved = await action()
       setEnrollments(list => {
@@ -35,7 +37,7 @@ export function useReadingPlans(repo: PlansRepository = defaultRepository) {
   }, [])
 
   return {
-    enrollments, loadError, actionError, busy,
+    enrollments, loadError, actionError, errorPlan, busy,
     join: (plan: PlanId) => run(plan, () => repo.join(plan)),
     setDay: (plan: PlanId, day: number, done: boolean) => run(plan, () => repo.setDay(plan, day, done)),
     leave: (plan: PlanId) => run(plan, () => repo.leave(plan)),

@@ -4,6 +4,9 @@ import type { PlanId } from '../reading/plans'
 import type { PlanEnrollment } from '../reading/plansRepository'
 import { todayInBrazil, useReadingPlans } from '../reading/useReadingPlans'
 import type { PlansRepository } from '../reading/useReadingPlans'
+import { christmasSeason } from '../reading/christmas'
+import { ChristmasPlan } from './ChristmasPlan'
+import type { BibleProvider } from '../bible/provider'
 
 type Plans = ReturnType<typeof useReadingPlans>
 
@@ -48,15 +51,18 @@ export function PlanCard({ plan, enrollment, state, featured = false }: { plan: 
 }
 
 // Bloco da Home: o plano de 1 ano em destaque e o do Novo Testamento ao lado. Se não carregar, some sem atrapalhar a Home.
-export function HomeReadingPlans({ repo }: { repo?: PlansRepository }) {
+export function HomeReadingPlans({ repo, now = Date.now, source }: { repo?: PlansRepository; now?: () => number; source?: BibleProvider }) {
   const state = useReadingPlans(repo)
+  // na temporada de Natal o destaque é o especial; os outros planos continuam logo abaixo
+  const season = christmasSeason(now())
   if (state.loadError || !state.enrollments) return null
   const find = (plan: PlanId) => state.enrollments?.find(item => item.plan === plan)
-  return <section className="home-plans" aria-labelledby="home-plans-title">
+  return <>{season && <ChristmasPlan state={state} now={now} source={source} />}
+  <section className="home-plans" aria-labelledby="home-plans-title">
     <div className="section-heading"><div><div className="eyebrow">PLANOS DE LEITURA</div><h2 id="home-plans-title">Leia a Bíblia em <em>ordem</em></h2></div><a className="text-link" href="#plano-de-leitura">Ver planos →</a></div>
-    <div className="home-plans-grid">{planOrder.map((plan, index) => <PlanCard key={plan} plan={plan} enrollment={find(plan)} state={state} featured={index === 0} />)}</div>
-    {state.actionError && <p role="alert" className="info">{state.actionError}</p>}
-  </section>
+    <div className="home-plans-grid">{planOrder.map((plan, index) => <PlanCard key={plan} plan={plan} enrollment={find(plan)} state={state} featured={!season && index === 0} />)}</div>
+    {state.actionError && state.errorPlan !== 'natal-lucas-2026' && <p role="alert" className="info">{state.actionError}</p>}
+  </section></>
 }
 
 function UpcomingDays({ enrollment, state }: { enrollment: PlanEnrollment; state: Plans }) {
@@ -75,7 +81,7 @@ function UpcomingDays({ enrollment, state }: { enrollment: PlanEnrollment; state
   </div>
 }
 
-export function ReadingPlansPage({ repo }: { repo?: PlansRepository }) {
+export function ReadingPlansPage({ repo, now = Date.now, source }: { repo?: PlansRepository; now?: () => number; source?: BibleProvider }) {
   const state = useReadingPlans(repo)
   const [confirming, setConfirming] = useState<PlanId | null>(null)
   if (state.loadError) return <div role="alert" className="info">{state.loadError}</div>
@@ -83,8 +89,9 @@ export function ReadingPlansPage({ repo }: { repo?: PlansRepository }) {
   const joined = state.enrollments
   return <section className="reading-plans-page">
     <div className="section-heading"><div><div className="eyebrow">PLANOS DE LEITURA</div><h1>Leia a Bíblia em <em>ordem</em></h1><p className="muted">Escolha um ritmo. Você marca cada dia como lido e continua de onde parou.</p></div></div>
-    <div className="home-plans-grid">{planOrder.map((plan, index) => <PlanCard key={plan} plan={plan} enrollment={joined.find(item => item.plan === plan)} state={state} featured={index === 0} />)}</div>
-    {state.actionError && <p role="alert" className="info">{state.actionError}</p>}
+    {(christmasSeason(now()) || joined.some(item => item.plan === 'natal-lucas-2026')) && <ChristmasPlan state={state} now={now} source={source} canLeave />}
+    <div className="home-plans-grid">{planOrder.map((plan, index) => <PlanCard key={plan} plan={plan} enrollment={joined.find(item => item.plan === plan)} state={state} featured={!christmasSeason(now()) && index === 0} />)}</div>
+    {state.actionError && state.errorPlan !== 'natal-lucas-2026' && <p role="alert" className="info">{state.actionError}</p>}
     {planOrder.map(plan => { const enrollment = joined.find(item => item.plan === plan); return enrollment ? <div key={plan}>
       <UpcomingDays enrollment={enrollment} state={state} />
       {confirming === plan

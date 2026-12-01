@@ -33,7 +33,7 @@ function lines(ctx: CanvasRenderingContext2D, text: string, width: number): stri
 }
 
 // A imagem leva só o nome (CORAM): o endereço do devocional não aparece nela.
-export function drawDevotionalCard(ctx: CanvasRenderingContext2D, options: { title: string; phrase?: string | null; author?: string | null; reference: string; format: CardFormat; theme: CardTheme; art?: CardArt }) {
+export function drawDevotionalCard(ctx: CanvasRenderingContext2D, options: { title: string; phrase?: string | null; author?: string | null; reference: string; format: CardFormat; theme: CardTheme; art?: CardArt; label?: string; credit?: string; maxLines?: number }) {
   const { width, height } = cardDimensions[options.format]
   const palette = themes[options.theme]
   ctx.fillStyle = palette.background
@@ -56,7 +56,7 @@ export function drawDevotionalCard(ctx: CanvasRenderingContext2D, options: { tit
   ctx.fillStyle = palette.accent
   ctx.fillRect(84, 84, 90, 10)
   ctx.font = '600 26px "JetBrains Mono", monospace'
-  ctx.fillText('CORAM  /  FRASE DO DEVOCIONAL', 84, 145)
+  ctx.fillText(`CORAM  /  ${options.label ?? 'FRASE DO DEVOCIONAL'}`, 84, 145)
 
   const feed = options.format === 'post'
   const referenceY = feed ? 200 : 260
@@ -82,13 +82,15 @@ export function drawDevotionalCard(ctx: CanvasRenderingContext2D, options: { tit
   const authorLines = authorName ? lines(ctx, authorName, availableWidth) : []
   const authorText = authorLines.length > 1 ? authorLines[0] + '…' : authorLines[0] ?? ''
   const titleSpace = titleLines.length ? titleLines.length * 34 + 20 : 0
-  const limit = stackTop - 40 - titleSpace - 20
+  // no versículo destaque o texto pode ser longo: ele termina antes do livro e da chama (a letra diminui)
+  const textFloor = stackTop - 40 - titleSpace - 20
+  const limit = options.maxLines && options.art ? Math.min(textFloor, Math.round(height * 0.59)) : textFloor
   let size = feed ? 100 : 112
   let phraseLines: string[] = []
   let authorGap = 0
   const fits = () => {
     authorGap = authorText ? Math.round(size * 0.3) + 44 : 0
-    return phraseLines.length <= 7 && phraseLines.every(line => ctx.measureText(line).width <= availableWidth)
+    return phraseLines.length <= (options.maxLines ?? 7) && phraseLines.every(line => ctx.measureText(line).width <= availableWidth)
       && minTop + (phraseLines.length - 1) * size * 1.12 + authorGap <= limit
   }
   do {
@@ -96,7 +98,7 @@ export function drawDevotionalCard(ctx: CanvasRenderingContext2D, options: { tit
     phraseLines = lines(ctx, phrase, availableWidth)
     if (fits()) break
     size -= 4
-  } while (size >= 44)
+  } while (size >= (options.maxLines ? 36 : 44))
   if (!fits()) throw Error('Frase longa demais para o card')
   const lineHeight = size * 1.12
   const phraseBlock = phraseLines.length * lineHeight
@@ -128,5 +130,10 @@ export function drawDevotionalCard(ctx: CanvasRenderingContext2D, options: { tit
   ctx.fillStyle = palette.subtle
   ctx.font = '800 25px "Plus Jakarta Sans", sans-serif'
   ctx.fillText('CORAM', 84, height - 100)
+  if (options.credit) {
+    // Crédito da tradução (texto bíblico licenciado), no rodapé.
+    ctx.font = '500 18px "Plus Jakarta Sans", sans-serif'
+    lines(ctx, options.credit, width - 168).slice(0, 2).forEach((line, index) => ctx.fillText(line, 84, height - 58 + index * 26))
+  }
 }
 
