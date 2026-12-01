@@ -23,7 +23,7 @@ export function SnowfallOverlay() {
     const node = canvas.current
     const context = off ? null : node?.getContext('2d')
     if (!node || !context) return
-    const sprites = Object.fromEntries((['orbe', 'floco', 'flocos'] as const).map(kind => { const image = new Image(); image.src = `/natal/${kind}.webp`; return [kind, image] })) as Record<Exclude<Kind, 'ponto'>, HTMLImageElement>
+    const sprites = Object.fromEntries((['orbe', 'floco', 'flocos'] as const).map(kind => { const image = new Image(); image.src = `/natal/v2/${kind}.webp`; return [kind, image] })) as Record<Exclude<Kind, 'ponto'>, HTMLImageElement>
     let width = 0, height = 0, flakes: Flake[] = [], frame = 0, last = 0
     const create = (kind: Kind, anywhere: boolean): Flake => {
       const layer = layers[kind], size = between(layer.size)

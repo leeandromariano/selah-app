@@ -23,11 +23,11 @@ describe('tema de Natal', () => {
   it('desligado, volta à identidade original: nenhuma tela marcada e as artes padrão', () => {
     expect(seasonScreen('inicio', false)).toBeUndefined()
     expect(seasonArt('/home/flame.webp', 'lanterna', false)).toBe('/home/flame.webp')
-    expect(seasonArt('/home/flame.webp', 'lanterna', true)).toBe('/natal/lanterna.webp')
+    expect(seasonArt('/home/flame.webp', 'lanterna', true)).toBe('/natal/v2/lanterna.webp')
   })
   it('as artes originais continuam no projeto e as de Natal existem', () => {
     for (const name of ['flame', 'palavra', 'biblia']) expect(existsSync(`public/home/${name}.webp`)).toBe(true)
-    for (const name of ['lanterna', 'estrela', 'livro', 'presenca', 'biblia', 'ramo', 'chama', 'presente', 'floco', 'orbe', 'flocos', 'neve-card']) expect(existsSync(`public/natal/${name}.webp`)).toBe(true)
+    for (const name of ['lanterna', 'estrela', 'livro', 'presenca', 'biblia', 'ramo', 'chama', 'presente', 'floco', 'orbe', 'flocos', 'neve-card']) expect(existsSync(`public/natal/v2/${name}.webp`)).toBe(true)
   })
   it('os estilos do tema não alcançam telas sem a marca da temporada', () => {
     const css = readFileSync('src/seasonal/christmas-theme.css', 'utf8').replace(/\/\*[\s\S]*?\*\//g, '').replace(/@media[^{]*\{/g, '')

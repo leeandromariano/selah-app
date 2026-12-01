@@ -22,4 +22,4 @@ export const showSnowfall = (page: string, enabled: boolean = CHRISTMAS_THEME_EN
 
 // Troca uma arte padrão pela de Natal; com o tema desligado, devolve a original.
 export const seasonArt = (original: string, christmas: string, enabled: boolean = CHRISTMAS_THEME_ENABLED) =>
-  enabled ? `/natal/${christmas}.webp` : original
+  enabled ? `/natal/v2/${christmas}.webp` : original
