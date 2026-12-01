@@ -54,6 +54,7 @@ export function ChristmasPlan({ state, now = Date.now, source, canLeave = false 
       <p className="xmas-status" role="status">{finished ? 'Você leu toda a história. Glória a Deus!'
         : released === 0 ? `Tudo pronto! O primeiro capítulo abre em ${unlockLabel(1)}.`
         : `${done.size} de ${christmasDays} capítulos lidos${pending === null ? ' · você está em dia' : ''}${released < christmasDays ? ` · Lucas ${released + 1} abre em ${unlockLabel(released + 1)}` : ''}.`}</p>
+      <p className="xmas-status">Cada dia lido soma na sua ofensiva em Minha Jornada.</p>
       <ol className="xmas-days" aria-label="Calendário do especial">{days.map(day => {
         const locked = day > released, read = done.has(day)
         return <li key={day}><button type="button" className={locked ? 'locked' : read ? 'read' : 'open'} disabled={locked} aria-pressed={shown === day}

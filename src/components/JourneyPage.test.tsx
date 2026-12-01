@@ -44,7 +44,7 @@ describe('Minha Jornada pessoal', () => {
   it('leitor acessa resumo, aberturas e conclusões na mesma página, mesmo com o histórico vazio', async () => {
     libraryBoundary([]); respond(); openJourney()
     expect(await screen.findByRole('heading', { name: 'Minha Jornada' })).toBeVisible()
-    expect(await screen.findByRole('list', { name: 'Dias com conclusões neste mês' })).toBeVisible()
+    expect(await screen.findByRole('list', { name: 'Dias de leitura neste mês' })).toBeVisible()
     expect(await screen.findByRole('heading', { name: 'Minhas aberturas' })).toBeVisible()
     expect(screen.queryByRole('link', { name: 'Ver minhas aberturas e conclusões' })).not.toBeInTheDocument()
     expect(screen.queryByText('Acesso restrito a administradores.')).not.toBeInTheDocument()
@@ -55,13 +55,13 @@ describe('Minha Jornada pessoal', () => {
   })
   it('distingue dias e textos e ordena histórico sem criar novas métricas de servidor', async () => {
     libraryBoundary([]); respond(); openJourney()
-    const list = await screen.findByRole('list', { name: 'Dias com conclusões neste mês' })
+    const list = await screen.findByRole('list', { name: 'Dias de leitura neste mês' })
     const entries = within(list).getAllByRole('listitem')
     expect(entries).toHaveLength(2)
     expect(entries[0]).toHaveTextContent('28 de outubro de 2026')
     expect(entries[0]).toHaveTextContent('2 devocionais concluídos')
     expect(entries[1]).toHaveTextContent('27 de outubro de 2026')
-    expect(screen.getByText('Dias com conclusões no mês').nextElementSibling).toHaveTextContent('2')
+    expect(screen.getByText('Dias de leitura no mês').nextElementSibling).toHaveTextContent('2')
     expect(screen.getByText('Devocionais concluídos no mês').nextElementSibling).toHaveTextContent('3')
     await openMenu()
     expect(screen.getByRole('link', { name: 'Minha Jornada' })).toHaveAttribute('aria-current', 'page')
@@ -85,7 +85,7 @@ describe('Minha Jornada pessoal', () => {
     expect(await screen.findByText(/Ainda não há conclusões neste mês/)).toBeVisible()
     expect(screen.getByRole('button', { name: 'Mês anterior' })).toBeDisabled()
     expect(screen.getByRole('button', { name: 'Próximo mês' })).toBeDisabled()
-    expect(screen.queryByRole('list', { name: 'Dias com conclusões neste mês' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Dias de leitura neste mês' })).not.toBeInTheDocument()
   })
   it('navega por mouse e teclado e mantém mês vazio, totais históricos e foco na renovação', async () => {
     respond(); const user = userEvent.setup(); openJourney()
@@ -120,7 +120,7 @@ describe('Minha Jornada pessoal', () => {
     expect(alert).not.toHaveTextContent('private@')
     expect(screen.queryByText(/Ainda não há conclusões/)).not.toBeInTheDocument()
     respond(); await user.click(screen.getByRole('button', { name: 'Tentar carregar consistência' }))
-    expect(await screen.findByRole('list', { name: 'Dias com conclusões neste mês' })).toBeVisible()
+    expect(await screen.findByRole('list', { name: 'Dias de leitura neste mês' })).toBeVisible()
   })
   it('logout descarta resposta pessoal atrasada sem expor histórico', async () => {
     let finish!: (value: unknown) => void
@@ -132,15 +132,15 @@ describe('Minha Jornada pessoal', () => {
     expect(screen.getByRole('heading', { name: 'Que bom te ver de novo' })).toBeVisible()
   })
   it('troca de conta remove histórico anterior e não usa IDs na consulta', async () => {
-    respond(); openJourney(); await screen.findByRole('list', { name: 'Dias com conclusões neste mês' })
+    respond(); openJourney(); await screen.findByRole('list', { name: 'Dias de leitura neste mês' })
     vi.mocked(supabase.rpc).mockImplementation(name => name === 'get_my_consistency' ? { abortSignal: async () => ({ data: consistencyFixture(), error: null }) } as never : Promise.resolve({ data: null, error: { code: '42501' } }) as never)
     renew('SIGNED_IN', { user: { id: 'another-fiction' } })
     expect(await screen.findByText(/Ainda não há conclusões neste mês/)).toBeVisible()
-    expect(screen.queryByRole('list', { name: 'Dias com conclusões neste mês' })).not.toBeInTheDocument()
+    expect(screen.queryByRole('list', { name: 'Dias de leitura neste mês' })).not.toBeInTheDocument()
     expect(vi.mocked(supabase.rpc).mock.calls.filter(([name]) => name === 'get_my_consistency').every(([, args]) => Object.keys(args ?? {}).join() === 'p_month')).toBe(true)
   })
   it('recuperação de senha fecha dados pessoais', async () => {
-    respond(); openJourney(); await screen.findByRole('list', { name: 'Dias com conclusões neste mês' })
+    respond(); openJourney(); await screen.findByRole('list', { name: 'Dias de leitura neste mês' })
     renew('PASSWORD_RECOVERY')
     expect(screen.queryByText('Recorde pessoal')).not.toBeInTheDocument()
   })

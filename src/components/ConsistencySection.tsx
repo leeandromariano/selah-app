@@ -3,12 +3,19 @@ import type { ReactNode } from 'react'
 import { supabase } from '../lib/supabase'
 import { createConsistencyRepository, consistencyMessage } from '../consistency/repository'
 import type { Consistency, ConsistencyDay } from '../consistency/repository'
-import { calendarWeeks, dayLabel, monthDays, monthLabel, presenceWeek, shiftMonth } from '../consistency/calendar'
+import { calendarWeeks, dayActivity, dayLabel, monthDays, monthLabel, presenceWeek, shiftMonth } from '../consistency/calendar'
 import { Icon } from './UI'
 import { seasonArt } from '../config/seasonalTheme'
 
 const repository = createConsistencyRepository(supabase)
 const weekdays = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb']
+// "1 devocional concluído", "2 dias de plano lidos" ou os dois
+function activityText(day: ConsistencyDay) {
+  const parts = []
+  if (day.completions) parts.push(`${day.completions} ${day.completions === 1 ? 'devocional concluído' : 'devocionais concluídos'}`)
+  if (day.plan_reads) parts.push(`${day.plan_reads} ${day.plan_reads === 1 ? 'dia de plano lido' : 'dias de plano lidos'}`)
+  return parts.join(' e ')
+}
 const messages = {
   empty: 'Seu primeiro dia começa com uma conclusão voluntária. Leia no seu tempo.',
   pending_today: 'Sua sequência está ativa. Ainda pode manter sua sequência e somar um dia com uma conclusão hoje.',
@@ -95,7 +102,7 @@ function ConsistencyView({ refreshKey, showHistory, compact, lead, cta }: { refr
           <span className="consistency-today">Hoje: {data.today_completed ? 'concluído ✓' : 'pendente'}</span>
           <dl className="consistency-totals">
             <div><dt>Recorde pessoal</dt><dd>{data.best_streak} {data.best_streak === 1 ? 'dia' : 'dias'}</dd><img src="/home/trophy.webp" alt="" width="64" height="64" loading="lazy" /></div>
-            <div><dt>Dias com conclusões</dt><dd>{data.total_days}</dd><img src="/home/cards.webp" alt="" width="64" height="64" loading="lazy" /></div>
+            <div><dt>Dias de leitura</dt><dd>{data.total_days}</dd><img src="/home/cards.webp" alt="" width="64" height="64" loading="lazy" /></div>
             <div><dt>Devocionais concluídos</dt><dd>{data.total_devotionals}</dd><img src="/home/blocks.webp" alt="" width="64" height="64" loading="lazy" /></div>
           </dl>
           <p className="consistency-reference">Referência do servidor: {dayLabel(data.server_today)}.</p>
@@ -113,15 +120,15 @@ function ConsistencyView({ refreshKey, showHistory, compact, lead, cta }: { refr
             <tbody>{calendarWeeks(data.days).map((week, index) => <tr key={index}>{week.map((day, column) => {
               if (!day) return <td key={`empty-${column}`} />
               const today = day.date === data.server_today, future = day.date > data.server_today
-              const text = `${dayLabel(day.date)}${today ? ', hoje' : ''}: ${day.completions ? `${day.completions} ${day.completions === 1 ? 'devocional concluído' : 'devocionais concluídos'}` : future ? 'data futura' : 'sem conclusão'}`
-              return <td key={day.date} className={`${day.completions ? 'calendar-completed' : ''} ${today ? 'calendar-today' : ''} ${future ? 'calendar-future' : ''}`}><time dateTime={day.date} aria-current={today ? 'date' : undefined} aria-label={text}>{Number(day.date.slice(8))}</time><span className="calendar-marker" aria-hidden="true">{day.completions ? '✓' : future ? '\u00a0' : '—'}</span>{today && <small>hoje</small>}</td>
+              const text = `${dayLabel(day.date)}${today ? ', hoje' : ''}: ${dayActivity(day) ? activityText(day) : future ? 'data futura' : 'sem conclusão'}`
+              return <td key={day.date} className={`${dayActivity(day) ? 'calendar-completed' : ''} ${today ? 'calendar-today' : ''} ${future ? 'calendar-future' : ''}`}><time dateTime={day.date} aria-current={today ? 'date' : undefined} aria-label={text}>{Number(day.date.slice(8))}</time><span className="calendar-marker" aria-hidden="true">{dayActivity(day) ? '✓' : future ? '\u00a0' : '—'}</span>{today && <small>hoje</small>}</td>
             })}</tr>)}</tbody>
           </table>
-          <p className="calendar-legend"><span>✓ Com conclusão</span><span>— Sem conclusão</span><span>Contorno: hoje</span></p>
+          <p className="calendar-legend"><span>✓ Com devocional ou plano</span><span>— Sem conclusão</span><span>Contorno: hoje</span></p>
         </div>
       </div>
       {showHistory && <MonthlyHistory data={data} />}
-      <p className="consistency-note">A ofensiva registra dias com conclusões. Sábado e domingo sem conclusão não zeram a sequência; quando você conclui, eles somam. Ela não mede sua fé nem seu valor pessoal. Aberturas e releituras de textos já concluídos não acrescentam dias.</p>
+      <p className="consistency-note">A ofensiva registra dias com devocional concluído ou com dia de plano de leitura marcado como lido. Sábado e domingo sem conclusão não zeram a sequência; quando você lê, eles somam. Ela não mede sua fé nem seu valor pessoal. Aberturas e releituras de textos já concluídos não acrescentam dias.</p>
     </>}
   </section>
 }
@@ -129,16 +136,18 @@ function ConsistencyView({ refreshKey, showHistory, compact, lead, cta }: { refr
 function MonthlyHistory({ data }: { data: Consistency }) {
   // Read-only projection of the SAME server snapshot as the calendar. Never a
   // second ledger, mutable progress counter, or browser calculation of streaks.
-  const completed = data.days.filter(day => day.completions > 0)
+  const completed = data.days.filter(day => dayActivity(day) > 0)
   const total = completed.reduce((sum, day) => sum + day.completions, 0)
+  const planDays = data.days.reduce((sum, day) => sum + (day.plan_reads ?? 0), 0)
   return <div className="journey-history">
     <h3>Seu histórico neste mês</h3>
     <p>{monthLabel(data.month)} · Horário de Brasília</p>
     <dl className="consistency-totals" aria-label="Resumo do mês exibido">
-      <div><dt>Dias com conclusões no mês</dt><dd>{completed.length}</dd></div>
+      <div><dt>Dias de leitura no mês</dt><dd>{completed.length}</dd></div>
       <div><dt>Devocionais concluídos no mês</dt><dd>{total}</dd></div>
+      {planDays > 0 && <div><dt>Dias de plano lidos no mês</dt><dd>{planDays}</dd></div>}
     </dl>
-    {completed.length ? <ol aria-label="Dias com conclusões neste mês">{completed.toReversed().map(day => <li key={day.date}><time dateTime={day.date}>{dayLabel(day.date)}</time><span>{day.completions} {day.completions === 1 ? 'devocional concluído' : 'devocionais concluídos'}</span></li>)}</ol> : <p role="status">Ainda não há conclusões neste mês. Cada pausa é uma oportunidade de recomeçar.</p>}
+    {completed.length ? <ol aria-label="Dias de leitura neste mês">{completed.toReversed().map(day => <li key={day.date}><time dateTime={day.date}>{dayLabel(day.date)}</time><span>{activityText(day)}</span></li>)}</ol> : <p role="status">Ainda não há conclusões neste mês. Cada pausa é uma oportunidade de recomeçar.</p>}
     <p className="muted">Do dia mais recente ao mais antigo. Navegue pelo calendário para revisitar outros meses. Os totais acima se referem ao mês exibido; a ofensiva e o recorde consideram toda a sua história.</p>
   </div>
 }

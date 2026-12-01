@@ -30,11 +30,15 @@ export function dayLabel(day: string) {
   return new Intl.DateTimeFormat('pt-BR', { timeZone: 'UTC', day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(day + 'T12:00:00Z'))
 }
 
-export function presenceWeek(today: string, current: { date: string; completions: number }[], previous: { date: string; completions: number }[] = []) {
+type ActivityDay = { date: string; completions: number; plan_reads?: number }
+// Um dia conta com devocional concluído ou com dia de plano de leitura marcado como lido.
+export const dayActivity = (day: { completions: number; plan_reads?: number }) => day.completions + (day.plan_reads ?? 0)
+
+export function presenceWeek(today: string, current: ActivityDay[], previous: ActivityDay[] = []) {
   if (!civilDate(today)) throw new Error('Invalid server day')
   const start = new Date(today + 'T12:00:00Z')
   start.setUTCDate(start.getUTCDate() - (start.getUTCDay() + 6) % 7)
-  const known = new Map([...previous, ...current].map(day => [day.date, day.completions]))
+  const known = new Map([...previous, ...current].map(day => [day.date, dayActivity(day)]))
   const labels = ['Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb', 'Dom']
   return labels.map((label, offset) => {
     const day = new Date(start); day.setUTCDate(day.getUTCDate() + offset)

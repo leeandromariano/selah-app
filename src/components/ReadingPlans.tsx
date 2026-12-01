@@ -88,7 +88,7 @@ export function ReadingPlansPage({ repo, now = Date.now, source }: { repo?: Plan
   if (!state.enrollments) return <p role="status">Carregando seus planos…</p>
   const joined = state.enrollments
   return <section className="reading-plans-page">
-    <div className="section-heading"><div><div className="eyebrow">PLANOS DE LEITURA</div><h1>Leia a Bíblia em <em>ordem</em></h1><p className="muted">Escolha um ritmo. Você marca cada dia como lido e continua de onde parou.</p></div></div>
+    <div className="section-heading"><div><div className="eyebrow">PLANOS DE LEITURA</div><h1>Leia a Bíblia em <em>ordem</em></h1><p className="muted">Escolha um ritmo. Você marca cada dia como lido e continua de onde parou. Cada dia lido soma na sua ofensiva.</p></div></div>
     {(christmasSeason(now()) || joined.some(item => item.plan === 'natal-lucas-2026')) && <ChristmasPlan state={state} now={now} source={source} canLeave />}
     <div className="home-plans-grid">{planOrder.map((plan, index) => <PlanCard key={plan} plan={plan} enrollment={joined.find(item => item.plan === plan)} state={state} featured={!christmasSeason(now()) && index === 0} />)}</div>
     {state.actionError && state.errorPlan !== 'natal-lucas-2026' && <p role="alert" className="info">{state.actionError}</p>}
