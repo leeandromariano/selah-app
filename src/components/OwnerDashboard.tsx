@@ -9,6 +9,7 @@ import { number, palette, percent } from '../owner/format'
 import { modeForPage, modes } from '../owner/modes'
 import { CommunityPanel } from './CommunityPanel'
 import { OwnerReadingPlansPanel } from './OwnerReadingPlansPanel'
+import { OwnerUsersPanel } from './OwnerUsersPanel'
 import { ModerationPanel } from './ModerationPanel'
 import { OwnerContentPanel } from './OwnerContentPanel'
 import '../owner-v2.css'
@@ -148,6 +149,7 @@ export function OwnerDashboard({ page, repo = defaultRepository }: { page: strin
       {modes.map(item => <a key={item.id} className="dash-rail-link" href={`#${item.route}`} aria-current={mode === item.id ? 'page' : undefined}><b>{item.label}</b><small>{item.hint}</small></a>)}
       <div className="dash-rail-title dash-rail-shortcuts">ATALHOS</div>
       <a className="dash-rail-link dash-rail-short" href="#admin">Gerenciar devocionais</a>
+      <a className="dash-rail-link dash-rail-short" href="#owner/usuarios" aria-current={page === 'owner/usuarios' ? 'page' : undefined}>Usuários e bloqueios</a>
       <a className="dash-rail-link dash-rail-short" href="#owner/publicadores" aria-current={page === 'owner/publicadores' ? 'page' : undefined}>Publicadores</a>
     </nav>
     <div className="dash-main">
@@ -169,7 +171,7 @@ export function OwnerDashboard({ page, repo = defaultRepository }: { page: strin
         {mode === 'conteudo' && <Content d={data} />}
       </div>}
       <div className="dash-detail">
-        {mode === 'leitores' && <><OwnerReadingPlansPanel /><CommunityPanel /></>}
+        {mode === 'leitores' && (page === 'owner/usuarios' ? <OwnerUsersPanel /> : <><OwnerReadingPlansPanel /><CommunityPanel /></>)}
         {mode === 'bereia' && <BereiaRankingPanel />}
         {mode === 'reflexoes' && <ModerationPanel />}
         {mode === 'conteudo' && <>

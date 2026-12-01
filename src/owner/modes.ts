@@ -7,7 +7,7 @@ export const modes: { id: Mode; label: string; route: string; hint: string }[] =
   { id: 'conteudo', label: 'Conteúdo', route: 'owner/perguntas', hint: 'Perguntas e devocionais' },
 ]
 export function modeForPage(page: string): Mode {
-  if (page === 'owner/comunidade') return 'leitores'
+  if (page === 'owner/comunidade' || page === 'owner/usuarios') return 'leitores'
   if (page === 'owner/bereia') return 'bereia'
   if (page === 'owner/moderacao') return 'reflexoes'
   if (page === 'owner/perguntas' || page === 'owner/publicadores' || page === 'owner/raio-x' || page === 'owner/panorama') return 'conteudo'
