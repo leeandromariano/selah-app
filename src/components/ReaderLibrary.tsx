@@ -113,14 +113,15 @@ function Library({ userId, name, page, embedded }: { userId: string; name: strin
       <ConsistencySection userId={userId} refreshKey={attempt} compact
         lead={<><div className="eyebrow">HOJE NA PRESENÇA</div><h1>{name ? `Bem-vindo, ${name}!` : 'Que bom ter você aqui.'}</h1><p className="home-date">{displayDate(now.toISOString())} · Horário de Brasília</p></>}
         cta={today ? (completions.some(value => value.source_devotional_id === today.id) ? <span className="home-done">✓ Concluído hoje</span> : <button type="button" className="home-cta" disabled={opening} onClick={() => open(today.id)}>Concluir hoje</button>) : undefined} />
-      <HomeReadingPlans key={userId} />
-      <PrayerDueCards key={userId} />
-      <HomeWrapped />
+      {/* Ordem: destaque de Natal, devocional do dia (e o check-in), avisos de oração e recap, e só então os outros planos. */}
+      <HomeReadingPlans key={userId} between={<>
       {today ? <div className="home-grid">
         <DevotionalCard variant="home" featured artIndex={0} item={toCard(today)} onOpen={open} completed={completions.some(value => value.source_devotional_id === today.id)} />
         {previous[0] && <DevotionalCard variant="home" artIndex={1} item={toCard(previous[0])} onOpen={open} completed={completions.some(value => value.source_devotional_id === previous[0].id)} />}
       </div> : <div className="info">Nenhum devocional publicado para hoje.</div>}
       {today && <section className="mood-checkin" aria-labelledby="mood-heading"><div><div className="eyebrow">ANTES DE COMEÇAR</div><h2 id="mood-heading">Como seu coração chega hoje?</h2><p>Escolha se quiser.</p></div><div className="mood-options">{['Acelerado', 'Em paz', 'Cansado', 'Grato'].map(option => <button key={option} type="button" aria-pressed={mood === option} onClick={() => setMood(option)}>{option}</button>)}</div>{mood && <p className="mood-response" role="status">Você pode entrar na Presença como está.</p>}</section>}
+      <PrayerDueCards key={userId} />
+      <HomeWrapped /></>} />
       <HomeBereia />
       <section><div className="section-heading"><div><div className="eyebrow">CONTINUE SE APROXIMANDO</div><h2>Mais palavras para o seu dia</h2></div><a className="text-link" href="#historico">Ver todos →</a></div>
         {previous.slice(today ? 1 : 0, today ? 4 : 3).length > 0 && <div className="home-grid three">{previous.slice(today ? 1 : 0, today ? 4 : 3).map((item, index) => <DevotionalCard key={item.id} variant="home" artIndex={index + 2} item={toCard(item)} onOpen={open} completed={completions.some(value => value.source_devotional_id === item.id)} />)}</div>}

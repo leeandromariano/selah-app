@@ -63,6 +63,20 @@ describe('planos de leitura: Home', () => {
     await waitFor(() => expect(rpc).toHaveBeenCalled())
     expect(container).toBeEmptyDOMElement()
   })
+  it('o conteúdo de "between" fica antes dos demais planos', async () => {
+    const { repo } = fakeServer()
+    render(<HomeReadingPlans repo={repo} now={() => Date.parse('2026-12-10T12:00:00-03:00')} between={<p>Devocional do dia</p>} />)
+    const between = await screen.findByText('Devocional do dia')
+    const plans = await screen.findByRole('article', { name: 'A Bíblia toda em 1 ano' })
+    expect(between.compareDocumentPosition(plans) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
+  })
+  it('se os planos não carregarem, o conteúdo de "between" continua na tela', async () => {
+    const { repo, rpc } = fakeServer([], 'reading_plans_mine')
+    render(<HomeReadingPlans repo={repo} between={<p>Devocional do dia</p>} />)
+    await waitFor(() => expect(rpc).toHaveBeenCalled())
+    expect(screen.getByText('Devocional do dia')).toBeVisible()
+    expect(screen.queryByRole('article', { name: 'A Bíblia toda em 1 ano' })).toBeNull()
+  })
   it('falha ao entrar no plano avisa e não muda o cartão', async () => {
     const { repo } = fakeServer([], 'reading_plan_join')
     render(<HomeReadingPlans repo={repo} />)

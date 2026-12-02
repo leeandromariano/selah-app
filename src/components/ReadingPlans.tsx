@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import type { ReactNode } from 'react'
 import { calendarDay, chapterHref, currentDay, dayChapters, formatChapters, planOrder, plans, progressPercent } from '../reading/plans'
 import type { PlanId } from '../reading/plans'
 import type { PlanEnrollment } from '../reading/plansRepository'
@@ -51,13 +52,16 @@ export function PlanCard({ plan, enrollment, state, featured = false }: { plan: 
 }
 
 // Bloco da Home: o plano de 1 ano em destaque e o do Novo Testamento ao lado. Se não carregar, some sem atrapalhar a Home.
-export function HomeReadingPlans({ repo, now = Date.now, source }: { repo?: PlansRepository; now?: () => number; source?: BibleProvider }) {
+// `between` é o que aparece entre o destaque de Natal e os demais planos (na Home, o devocional do dia).
+// Não depende do carregamento dos planos: continua na tela mesmo que os planos demorem ou falhem.
+export function HomeReadingPlans({ repo, now = Date.now, source, between }: { repo?: PlansRepository; now?: () => number; source?: BibleProvider; between?: ReactNode }) {
   const state = useReadingPlans(repo)
-  // na temporada de Natal o destaque é o especial; os outros planos continuam logo abaixo
+  // na temporada de Natal o destaque é o especial; o devocional do dia vem logo abaixo e depois os outros planos
   const season = christmasSeason(now())
-  if (state.loadError || !state.enrollments) return null
+  if (state.loadError || !state.enrollments) return <>{between}</>
   const find = (plan: PlanId) => state.enrollments?.find(item => item.plan === plan)
   return <>{season && <ChristmasPlan state={state} now={now} source={source} />}
+  {between}
   <section className="home-plans" aria-labelledby="home-plans-title">
     <div className="section-heading"><div><div className="eyebrow">PLANOS DE LEITURA</div><h2 id="home-plans-title">Leia a Bíblia em <em>ordem</em></h2></div><a className="text-link" href="#plano-de-leitura">Ver planos →</a></div>
     <div className="home-plans-grid">{planOrder.map((plan, index) => <PlanCard key={plan} plan={plan} enrollment={find(plan)} state={state} featured={!season && index === 0} />)}</div>
