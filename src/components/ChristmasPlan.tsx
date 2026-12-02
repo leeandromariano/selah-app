@@ -7,7 +7,7 @@ import { ChristmasVerseShare } from './ChristmasVerseShare'
 import '../christmas.css'
 import { seasonArt } from '../config/seasonalTheme'
 
-// Hora atual, conferida a cada 30s e ao voltar para a tela: o capítulo das 9h aparece sem precisar recarregar.
+// Hora atual, conferida a cada 30s e ao voltar para a tela: o capítulo das 8h aparece sem precisar recarregar.
 function useClock(now: () => number) {
   const [time, setTime] = useState(now)
   useEffect(() => {
@@ -39,7 +39,7 @@ export function ChristmasPlan({ state, now = Date.now, source, canLeave = false 
       <div>
         <span className="xmas-badge"><span aria-hidden="true">✦</span> Especial de Natal · Lucas em {christmasDays} dias</span>
         <h2 id="xmas-title">A história de <em>Jesus</em></h2>
-        <p>Do anúncio do nascimento à ressurreição: um capítulo do Evangelho de Lucas por dia, de 1º a 24 de dezembro. Cada capítulo é liberado às 9h, no horário de Brasília.</p>
+        <p>Do anúncio do nascimento à ressurreição: um capítulo do Evangelho de Lucas por dia, de 1º a 24 de dezembro. Cada capítulo é liberado às 8h, no horário de Brasília.</p>
       </div>
       <span className="xmas-art" aria-hidden="true"><img src={seasonArt('/home/palavra.webp', 'livro')} alt="" width="180" height="180" loading="lazy" decoding="async" /><i>✦</i></span>
     </div>

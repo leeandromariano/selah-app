@@ -1,18 +1,18 @@
 // Especial de Natal 2026: o Evangelho de Lucas, um capítulo por dia, de 1º a 24 de dezembro.
-// Cada capítulo abre às 9h de Brasília, no mesmo dia para todos (quem entra depois encontra os anteriores já abertos).
+// Cada capítulo abre às 8h de Brasília, no mesmo dia para todos (quem entra depois encontra os anteriores já abertos).
 // O banco repete a mesma regra ao marcar um dia como lido (reading_plan_released).
 export const christmasPlanId = 'natal-lucas-2026'
 export const christmasDays = 24
 
-// Brasília é UTC−3 (sem horário de verão): 9h = 12h UTC.
-export const unlockAt = (day: number) => Date.UTC(2026, 11, day, 12)
+// Brasília é UTC−3 (sem horário de verão): 8h = 11h UTC.
+export const unlockAt = (day: number) => Date.UTC(2026, 11, day, 11)
 export function releasedDays(now: number): number {
   if (now < unlockAt(1)) return 0
   return Math.min(christmasDays, Math.floor((now - unlockAt(1)) / 86400000) + 1)
 }
 // O destaque na página inicial vale até o fim de 2026.
 export const christmasSeason = (now: number) => now < Date.UTC(2027, 0, 1, 3)
-export const unlockLabel = (day: number) => `${day === 1 ? '1º' : day} de dezembro, às 9h`
+export const unlockLabel = (day: number) => `${day === 1 ? '1º' : day} de dezembro, às 8h`
 
 // Tema e versículo destaque de cada capítulo de Lucas. Só a referência fica no app: o texto vem da API da Bíblia.
 export const christmasVerses: readonly { theme: string; verse: number }[] = [

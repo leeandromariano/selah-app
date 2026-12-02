@@ -21,16 +21,16 @@ function server(initial: PlanEnrollment[] = []) {
   })
   return { rpc, repo: createReadingPlansRepository({ rpc } as never) }
 }
-// terceiro dia, depois das 9h
+// terceiro dia, depois das 8h
 const thirdDay = () => unlockAt(3) + 60000
 
 describe('Especial de Natal: liberação', () => {
-  it('abre um capítulo por dia às 9h de Brasília, de 1º a 24 de dezembro', () => {
-    expect(releasedDays(Date.parse('2026-12-01T08:59:59-03:00'))).toBe(0)
-    expect(releasedDays(Date.parse('2026-12-01T09:00:00-03:00'))).toBe(1)
-    expect(releasedDays(Date.parse('2026-12-02T08:59:59-03:00'))).toBe(1)
-    expect(releasedDays(Date.parse('2026-12-02T09:00:00-03:00'))).toBe(2)
-    expect(releasedDays(Date.parse('2026-12-24T09:00:00-03:00'))).toBe(24)
+  it('abre um capítulo por dia às 8h de Brasília, de 1º a 24 de dezembro', () => {
+    expect(releasedDays(Date.parse('2026-12-01T07:59:59-03:00'))).toBe(0)
+    expect(releasedDays(Date.parse('2026-12-01T08:00:00-03:00'))).toBe(1)
+    expect(releasedDays(Date.parse('2026-12-02T07:59:59-03:00'))).toBe(1)
+    expect(releasedDays(Date.parse('2026-12-02T08:00:00-03:00'))).toBe(2)
+    expect(releasedDays(Date.parse('2026-12-24T08:00:00-03:00'))).toBe(24)
     expect(releasedDays(Date.parse('2027-01-15T12:00:00-03:00'))).toBe(24)
   })
   it('é Lucas, um capítulo por dia, com um versículo destaque em cada', () => {
@@ -47,7 +47,7 @@ describe('Especial de Natal: destaque na página inicial', () => {
     render(<HomeReadingPlans repo={repo} now={() => Date.parse('2026-11-30T15:00:00-03:00')} />)
     const title = await screen.findByRole('heading', { name: 'A história de Jesus' })
     expect(title.compareDocumentPosition(screen.getByRole('heading', { name: /Leia a Bíblia em/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
-    expect(screen.getByText('O primeiro capítulo abre em 1º de dezembro, às 9h.')).toBeVisible()
+    expect(screen.getByText('O primeiro capítulo abre em 1º de dezembro, às 8h.')).toBeVisible()
     await userEvent.setup().click(screen.getByRole('button', { name: 'Participar do especial' }))
     expect(rpc).toHaveBeenCalledWith('reading_plan_join', { p_plan: 'natal-lucas-2026' })
     const calendar = await screen.findByRole('list', { name: 'Calendário do especial' })
@@ -60,7 +60,7 @@ describe('Especial de Natal: destaque na página inicial', () => {
     expect(await screen.findByRole('link', { name: 'Ler Lucas 2' })).toHaveAttribute('href', expect.stringMatching(/\/lucas\/2$/))
     expect(screen.getByRole('button', { name: /Dia 3, Lucas 3: liberado/ })).toBeEnabled()
     expect(screen.getByRole('button', { name: /Dia 4, Lucas 4: abre em 4 de dezembro/ })).toBeDisabled()
-    expect(screen.getByText(/Lucas 4 abre em 4 de dezembro, às 9h/)).toBeVisible()
+    expect(screen.getByText(/Lucas 4 abre em 4 de dezembro, às 8h/)).toBeVisible()
     await userEvent.setup().click(screen.getByRole('button', { name: 'Marcar como lido' }))
     expect(rpc).toHaveBeenCalledWith('reading_plan_set_day', { p_plan: 'natal-lucas-2026', p_day: 2, p_done: true })
     expect(await screen.findByRole('button', { name: /Dia 2, Lucas 2: lido/ })).toBeVisible()
