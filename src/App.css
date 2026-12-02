@@ -102,3 +102,5 @@ input::placeholder,textarea::placeholder{color:var(--text-muted);opacity:1}
 .owner-plans-progress i { position:relative; flex:1; height:8px; border-radius:6px; background:var(--border); overflow:hidden; }
 .owner-plans-progress i::after { content:''; position:absolute; inset:0; transform-origin:left; transform:scaleX(var(--fill,0)); background:linear-gradient(90deg,#ff5500,#ffb347); }
 .owner-plans-progress strong { min-width:42px; text-align:right; font-variant-numeric:tabular-nums; }
+
+.profile-mascot { display: block; width: 120px; height: 120px; margin: 0 0 12px; border-radius: 24px; border: 1px solid var(--border); object-fit: cover; }
