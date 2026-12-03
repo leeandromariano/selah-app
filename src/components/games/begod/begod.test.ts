@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { riddles } from './riddles'
-import { N, altarCells, altarCenters, bridgeFor, buildWorld, canStand, facing, findPath, nearestAltar, riverColumns, screenToWorldDirection, startPoint, toScreen, toWorld, walkableCell } from './world'
+import { N, altarCells, altarCenters, bridgeFor, buildWorld, canStand, facing, facing8, findPath, nearestAltar, riverColumns, screenToWorldDirection, startPoint, toScreen, toWorld, walkableCell } from './world'
+import { PORTALS, WALK_FRAMES } from './atlas'
+import { drawPiece, emptyArt } from './sprites'
 
 describe('Begod: enigmas', () => {
   it('são cinco, com três opções, resposta válida, dica e referência', () => {
@@ -73,5 +75,28 @@ describe('Begod: mundo', () => {
     expect(nearestAltar(beside, [false, false, false, false, false])).toBe(0)
     expect(nearestAltar(beside, [true, false, false, false, false])).toBe(-1)
     expect(bridgeFor(0)).toBe(0); expect(bridgeFor(3)).toBe(3); expect(bridgeFor(4)).toBe(-1)
+  })
+})
+
+describe('Begod: oito direções e arte', () => {
+  it('traduz o movimento do mundo nas oito direções da tela', () => {
+    expect(facing8(1, 1, 'S')).toBe('S') // +x +y desce na tela
+    expect(facing8(1, 0, 'S')).toBe('SE')
+    expect(facing8(0, 1, 'S')).toBe('SW')
+    expect(facing8(-1, -1, 'S')).toBe('N')
+    expect(facing8(1, -1, 'S')).toBe('E')
+    expect(facing8(-1, 1, 'S')).toBe('W')
+    expect(facing8(0, -1, 'S')).toBe('NE')
+    expect(facing8(-1, 0, 'S')).toBe('NW')
+    expect(facing8(0, 0, 'NW')).toBe('NW')
+  })
+  it('cada direção tem quadros dentro da grade 4×4 e há um portal por altar', () => {
+    for (const { frames } of Object.values(WALK_FRAMES)) for (const f of frames) expect(f >= 0 && f < 16).toBe(true)
+    expect(PORTALS).toHaveLength(altarCells.length)
+  })
+  it('sem arte carregada nada é desenhado pelas peças (cai no vetor)', () => {
+    const art = emptyArt()
+    expect(art.walk).toBeNull(); expect(art.trees).toBeNull(); expect(art.portals).toBeNull(); expect(art.bridge).toBeNull()
+    expect(typeof drawPiece).toBe('function')
   })
 })

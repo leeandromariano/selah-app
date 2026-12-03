@@ -1,5 +1,7 @@
 // Begod: mundo isométrico 2.5D. Unidade = célula. O mapa é uma grade N×N; a jornada corre no sentido +x,
 // atravessando quatro "rios de sombra" que só ganham ponte de luz depois que o portal anterior é decifrado.
+import type { Dir8 } from './atlas'
+export type { Dir8 } from './atlas'
 export const N = 36
 export const TILE_W = 64
 export const TILE_H = 32
@@ -125,6 +127,15 @@ export function facing(dx: number, dy: number, previous: Dir): Dir {
   if (Math.abs(sx) < 1e-6 && Math.abs(sy) < 1e-6) return previous
   if (Math.abs(sx) > Math.abs(sy) * 0.8) return sx > 0 ? 'right' : 'left'
   return sy > 0 ? 'front' : 'back'
+}
+
+// Oito direções da tela (leste = direita, sul = para baixo), a partir do movimento no mundo.
+const OCTANTS: readonly Dir8[] = ['E', 'SE', 'S', 'SW', 'W', 'NW', 'N', 'NE']
+export function facing8(dx: number, dy: number, previous: Dir8): Dir8 {
+  const sx = dx - dy, sy = dx + dy
+  if (Math.abs(sx) < 1e-6 && Math.abs(sy) < 1e-6) return previous
+  const turns = Math.round(Math.atan2(sy, sx) / (Math.PI / 4))
+  return OCTANTS[((turns % 8) + 8) % 8]
 }
 
 // Vetor na tela (cima = y negativo) convertido em direção no mundo, já normalizado.

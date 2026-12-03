@@ -1,15 +1,18 @@
 // Begod: desenho do mundo isométrico no Canvas 2D (chão, ponte de luz, cenário, altares, personagem e neve).
 import { N, TILE_H, TILE_W, altarCenters, bridgeRows, riverColumns, startPoint, toScreen } from './world'
-import type { Dir, Prop, World } from './world'
+import type { Dir, Dir8, Prop, World } from './world'
+import { WALK_ANCHOR, WALK_CELL, WALK_FRAMES, WALK_SCALE } from './atlas'
+import { drawPiece } from './sprites'
+import type { Art } from './sprites'
 
 export type Sprite = { canvas: HTMLCanvasElement; cell: number }
 export type Flake = { x: number; y: number; r: number; v: number; drift: number }
 export type Item = { depth: number; kind: Prop['kind'] | 'altar'; x: number; y: number; v: number; index: number }
-export type Hero = { x: number; y: number; dir: Dir; phase: number; moving: boolean }
+export type Hero = { x: number; y: number; dir: Dir; dir8: Dir8; phase: number; moving: boolean }
 export type Scene = {
   ctx: CanvasRenderingContext2D; w: number; h: number; cam: { sx: number; sy: number }; time: number
   world: World; items: readonly Item[]; unlocked: readonly boolean[]; solved: readonly boolean[]
-  hero: Hero; sprite: Sprite | null; snow: Flake[]; dt: number
+  hero: Hero; sprite: Sprite | null; art: Art; snow: Flake[]; dt: number
 }
 
 const ORANGE = '#FF5500'
@@ -114,6 +117,18 @@ function drawGround(s: Scene) {
   }
 }
 
+// ponte de pedra sobre cada rio de sombra, assim que o portal anterior é decifrado
+function drawBridges(s: Scene) {
+  const bridge = s.art.bridge
+  if (!bridge) return
+  riverColumns.forEach((column, i) => {
+    if (!s.unlocked[i]) return
+    const { sx, sy } = toScreen(column + 1, 18.5)
+    glow(s.ctx, sx, sy + 16, 90, 'rgba(255,110,30,.55)', 0.35 + 0.06 * Math.sin(s.time * 3 + i))
+    drawPiece(s.ctx, bridge, sx, sy + 22, 1.15, true)
+  })
+}
+
 // trilha de luz que liga o começo aos marcos; acesa até o último altar resolvido
 function drawTrail(s: Scene) {
   const { ctx } = s
@@ -143,7 +158,11 @@ function glow(ctx: CanvasRenderingContext2D, x: number, y: number, r: number, co
   ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.globalAlpha = alpha; ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832); ctx.fill(); ctx.restore()
 }
 
-function drawTree(ctx: CanvasRenderingContext2D, sx: number, sy: number, v: number) {
+function drawTree(ctx: CanvasRenderingContext2D, sx: number, sy: number, v: number, art: Art) {
+  if (art.trees) {
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(sx, sy, 24, 8, 0, 0, 6.2832); ctx.fill()
+    return drawPiece(ctx, art.trees[Math.floor(v * 977) % art.trees.length], sx, sy, 0.9 + (v * 13 % 1) * 0.3, v * 7 % 1 > 0.5)
+  }
   const k = 0.85 + v * 0.55, height = 74 * k, width = 38 * k
   ctx.fillStyle = 'rgba(0,0,0,.32)'; ctx.beginPath(); ctx.ellipse(sx, sy, width * 0.6, width * 0.22, 0, 0, 6.2832); ctx.fill()
   ctx.fillStyle = '#2a1d16'; ctx.fillRect(sx - 3, sy - 10 * k, 6, 10 * k)
@@ -155,14 +174,19 @@ function drawTree(ctx: CanvasRenderingContext2D, sx: number, sy: number, v: numb
   })
 }
 
-function drawRock(ctx: CanvasRenderingContext2D, sx: number, sy: number, v: number) {
+function drawRock(ctx: CanvasRenderingContext2D, sx: number, sy: number, v: number, art: Art) {
+  if (art.rocks) return drawPiece(ctx, art.rocks[Math.floor(v * 977) % art.rocks.length], sx, sy, 0.8 + (v * 13 % 1) * 0.3, v * 7 % 1 > 0.5)
   const rx = 14 + v * 7
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(sx, sy + 1, rx * 1.1, rx * 0.4, 0, 0, 6.2832); ctx.fill()
   ctx.fillStyle = '#3a4150'; ctx.beginPath(); ctx.ellipse(sx, sy - rx * 0.4, rx, rx * 0.62, 0, 0, 6.2832); ctx.fill()
   ctx.fillStyle = 'rgba(220,230,245,.85)'; ctx.beginPath(); ctx.ellipse(sx - 1, sy - rx * 0.75, rx * 0.7, rx * 0.26, 0, 0, 6.2832); ctx.fill()
 }
 
-function drawRuin(ctx: CanvasRenderingContext2D, sx: number, sy: number, v: number, t: number) {
+function drawRuin(ctx: CanvasRenderingContext2D, sx: number, sy: number, v: number, t: number, art: Art) {
+  if (art.ruins) {
+    glow(ctx, sx, sy - 10, 54, 'rgba(255,110,30,.5)', 0.3 + 0.07 * Math.sin(t * 3 + v * 9))
+    return drawPiece(ctx, art.ruins[Math.floor(v * 977) % art.ruins.length], sx, sy, 1, v * 7 % 1 > 0.5)
+  }
   const height = 30 + v * 26
   glow(ctx, sx, sy - 6, 46, 'rgba(255,110,30,.5)', 0.35 + 0.08 * Math.sin(t * 3 + v * 9))
   ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.beginPath(); ctx.ellipse(sx, sy, 18, 6, 0, 0, 6.2832); ctx.fill()
@@ -181,8 +205,23 @@ function flame(ctx: CanvasRenderingContext2D, x: number, y: number, scale: numbe
   })
 }
 
-function drawAltar(ctx: CanvasRenderingContext2D, item: Item, solved: boolean, t: number) {
+function drawAltar(ctx: CanvasRenderingContext2D, item: Item, solved: boolean, t: number, art: Art) {
   const { sx, sy } = toScreen(item.x, item.y)
+  const portal = art.portals?.[item.index]
+  if (portal) {
+    ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(sx, sy + 2, 34, 12, 0, 0, 6.2832); ctx.fill()
+    if (solved) {
+      glow(ctx, sx, sy - 24, 120, 'rgba(255,110,30,.65)', 0.5 + 0.1 * Math.sin(t * 4 + item.index))
+      drawPiece(ctx, portal.on, sx, sy + 4)
+      glow(ctx, sx, sy - 44, 56, 'rgba(255,190,110,.8)', 0.3 + 0.12 * Math.sin(t * 6 + item.index))
+    } else {
+      drawPiece(ctx, portal.off, sx, sy + 4)
+      const pulse = 0.5 + 0.5 * Math.sin(t * 2.2 + item.index)
+      glow(ctx, sx, sy - 70, 44, 'rgba(150,185,255,.5)', 0.25 + 0.25 * pulse)
+      ctx.fillStyle = `rgba(190,210,255,${0.55 + 0.35 * pulse})`; ctx.font = '700 17px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.fillText('✦', sx, sy - 100 - 4 * pulse)
+    }
+    return
+  }
   const hw = 24, hh = 12, tall = 28
   ctx.fillStyle = 'rgba(0,0,0,.35)'; ctx.beginPath(); ctx.ellipse(sx, sy + 4, hw * 1.2, hh, 0, 0, 6.2832); ctx.fill()
   ctx.fillStyle = '#232835'; ctx.beginPath(); ctx.moveTo(sx - hw, sy); ctx.lineTo(sx, sy + hh); ctx.lineTo(sx, sy + hh - tall); ctx.lineTo(sx - hw, sy - tall); ctx.closePath(); ctx.fill()
@@ -246,6 +285,18 @@ function drawHero(s: Scene) {
   const { ctx, hero, sprite, time } = s
   const { sx, sy } = toScreen(hero.x, hero.y)
   glow(ctx, sx, sy, 150, 'rgba(255,120,30,.55)', 0.42 + 0.06 * Math.sin(time * 7))
+  if (s.art.walk) {
+    const { frames, flip } = WALK_FRAMES[hero.dir8]
+    const frame = frames[hero.moving ? Math.floor(hero.phase * 4) % frames.length : 0]
+    const cw = WALK_CELL.w, ch = WALK_CELL.h, dw = cw * WALK_SCALE, dh = ch * WALK_SCALE
+    const sxr = (frame % WALK_CELL.cols) * cw, syr = Math.floor(frame / WALK_CELL.cols) * ch
+    const bob = hero.moving ? Math.abs(Math.sin(hero.phase * 6.2832 * 2)) * 1.5 : 0
+    ctx.save(); ctx.translate(sx, sy - bob)
+    if (flip) ctx.scale(-1, 1)
+    ctx.drawImage(s.art.walk, sxr, syr, cw, ch, -dw * WALK_ANCHOR.x, -dh * WALK_ANCHOR.y, dw, dh)
+    ctx.restore()
+    return
+  }
   if (!sprite) return drawVector(ctx, sx, sy, hero, time)
   ctx.fillStyle = 'rgba(0,0,0,.4)'; ctx.beginPath(); ctx.ellipse(sx, sy + 1, 20, 6.5, 0, 0, 6.2832); ctx.fill()
   const row = hero.moving ? WALK_ROWS[Math.floor(hero.phase * 4) % 4] : 0
@@ -258,7 +309,7 @@ export function drawScene(s: Scene) {
   const { ctx, w, h, cam, time } = s
   ctx.fillStyle = '#0D0E11'; ctx.fillRect(0, 0, w, h)
   ctx.save(); ctx.translate(w / 2 - cam.sx, h / 2 - cam.sy)
-  drawGround(s); drawTrail(s)
+  drawGround(s); drawBridges(s); drawTrail(s)
   const left = cam.sx - w / 2 - 120, right = cam.sx + w / 2 + 120, top = cam.sy - h / 2 - 160, bottom = cam.sy + h / 2 + 140
   const heroDepth = s.hero.x + s.hero.y
   let heroDrawn = false
@@ -266,10 +317,10 @@ export function drawScene(s: Scene) {
     if (!heroDrawn && item.depth > heroDepth) { drawHero(s); heroDrawn = true }
     const { sx, sy } = toScreen(item.x, item.y)
     if (sx < left || sx > right || sy < top || sy > bottom) continue
-    if (item.kind === 'tree') drawTree(ctx, sx, sy, item.v)
-    else if (item.kind === 'rock') drawRock(ctx, sx, sy, item.v)
-    else if (item.kind === 'ruin') drawRuin(ctx, sx, sy, item.v, time)
-    else drawAltar(ctx, item, !!s.solved[item.index], time)
+    if (item.kind === 'tree') drawTree(ctx, sx, sy, item.v, s.art)
+    else if (item.kind === 'rock') drawRock(ctx, sx, sy, item.v, s.art)
+    else if (item.kind === 'ruin') drawRuin(ctx, sx, sy, item.v, time, s.art)
+    else drawAltar(ctx, item, !!s.solved[item.index], time, s.art)
   }
   if (!heroDrawn) drawHero(s)
   ctx.restore()

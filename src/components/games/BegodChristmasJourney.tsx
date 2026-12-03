@@ -4,8 +4,10 @@ import { createBegodAudio } from './begod/audio'
 import type { BegodAudio } from './begod/audio'
 import { buildItems, drawScene, loadSprite, makeSnow } from './begod/render'
 import type { Flake, Hero, Sprite } from './begod/render'
+import { emptyArt, loadArt } from './begod/sprites'
+import type { Art } from './begod/sprites'
 import { riddles } from './begod/riddles'
-import { TILE_H, bridgeFor, buildWorld, canStand, facing, findPath, nearestAltar, screenToWorldDirection, startPoint, toScreen, toWorld } from './begod/world'
+import { TILE_H, bridgeFor, buildWorld, canStand, facing, facing8, findPath, nearestAltar, screenToWorldDirection, startPoint, toScreen, toWorld } from './begod/world'
 import type { Vec } from './begod/world'
 import './begod/begod.css'
 
@@ -20,12 +22,12 @@ const total = riddles.length
 type ModalState = { index: number; wrong: number[]; hint: boolean; done: boolean }
 type Game = {
   hero: Hero; path: Vec[]; keys: Set<string>; stick: { x: number; y: number }; cam: { sx: number; sy: number }
-  unlocked: boolean[]; solved: boolean[]; near: number; blocked: boolean; startedAt: number; sprite: Sprite | null; snow: Flake[]
+  unlocked: boolean[]; solved: boolean[]; near: number; blocked: boolean; startedAt: number; sprite: Sprite | null; art: Art; snow: Flake[]
 }
 const freshGame = (): Game => {
   const { sx, sy } = toScreen(startPoint.x, startPoint.y)
-  return { hero: { x: startPoint.x, y: startPoint.y, dir: 'front', phase: 0, moving: false }, path: [], keys: new Set(), stick: { x: 0, y: 0 }, cam: { sx, sy: sy - 30 },
-    unlocked: [false, false, false, false], solved: Array(total).fill(false), near: -1, blocked: false, startedAt: performance.now(), sprite: null, snow: [] }
+  return { hero: { x: startPoint.x, y: startPoint.y, dir: 'front', dir8: 'SE', phase: 0, moving: false }, path: [], keys: new Set(), stick: { x: 0, y: 0 }, cam: { sx, sy: sy - 30 },
+    unlocked: [false, false, false, false], solved: Array(total).fill(false), near: -1, blocked: false, startedAt: performance.now(), sprite: null, art: emptyArt(), snow: [] }
 }
 const clock = (seconds: number) => `${String(Math.floor(seconds / 60)).padStart(2, '0')}:${String(Math.floor(seconds % 60)).padStart(2, '0')}`
 const readMuted = () => { try { return localStorage.getItem(MUTE_KEY) === '1' } catch { return false } }
@@ -68,7 +70,11 @@ export default function BegodChristmasJourney() {
   // sprite sheet externo (com fallback automático para o boneco vetorial)
   useEffect(() => {
     let alive = true
-    void loadSprite(SPRITE_SRC).then(sprite => { if (!alive) return; game.current.sprite = sprite; setSpriteMode(sprite ? 'sprite' : 'vector') })
+    void Promise.all([loadSprite(SPRITE_SRC), loadArt()]).then(([sprite, art]) => {
+      if (!alive) return
+      game.current.sprite = sprite; game.current.art = art
+      setSpriteMode(art.walk || sprite ? 'sprite' : 'vector')
+    })
     return () => { alive = false }
   }, [])
   // cronômetro do painel
@@ -128,7 +134,7 @@ export default function BegodChristmasJourney() {
       if (canStand(world, g.unlocked, hero.x, hero.y + dy)) hero.y += dy
       const moved = Math.hypot(hero.x - startX, hero.y - startY)
       hero.moving = moved > 0.0005
-      if (hero.moving) { hero.dir = facing(hero.x - startX, hero.y - startY, hero.dir); hero.phase += moved * 0.5 }
+      if (hero.moving) { hero.dir = facing(hero.x - startX, hero.y - startY, hero.dir); hero.dir8 = facing8(hero.x - startX, hero.y - startY, hero.dir8); hero.phase += moved * 0.5 }
       // câmera suave (lerp)
       const target = toScreen(hero.x, hero.y), k = reduced ? 1 : 1 - Math.exp(-dt * 6)
       g.cam.sx += (target.sx - g.cam.sx) * k; g.cam.sy += (target.sy - 30 - g.cam.sy) * k
@@ -141,7 +147,7 @@ export default function BegodChristmasJourney() {
         prompt.style.transform = `translate(${Math.round(altar.sx - g.cam.sx + w / 2)}px, ${Math.round(altar.sy - g.cam.sy + h / 2 - 150)}px) translate(-50%, -100%)`
       }
       ctx.setTransform(canvas.width / w, 0, 0, canvas.height / h, 0, 0)
-      drawScene({ ctx, w, h, cam: g.cam, time: now / 1000, world, items, unlocked: g.unlocked, solved: g.solved, hero, sprite: g.sprite, snow: g.snow, dt })
+      drawScene({ ctx, w, h, cam: g.cam, time: now / 1000, world, items, unlocked: g.unlocked, solved: g.solved, hero, sprite: g.sprite, art: g.art, snow: g.snow, dt })
       raf = requestAnimationFrame(frame)
     }
     raf = requestAnimationFrame(frame)
@@ -192,7 +198,7 @@ export default function BegodChristmasJourney() {
   }
   const toggleMute = () => { const next = !muted; setMuted(next); audioRef.current?.setMuted(next); try { localStorage.setItem(MUTE_KEY, next ? '1' : '0') } catch { /* sem armazenamento */ } }
   const restart = () => {
-    const fresh = freshGame(); fresh.sprite = game.current.sprite; fresh.snow = game.current.snow
+    const fresh = freshGame(); fresh.sprite = game.current.sprite; fresh.art = game.current.art; fresh.snow = game.current.snow
     game.current = fresh; setSolved(fresh.solved.slice()); setNear(-1); setModal(null); setFinish(null); setElapsed(0); setNote('')
   }
   const share = async () => {
