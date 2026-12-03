@@ -96,7 +96,7 @@ describe('Begod: oito direções e arte', () => {
   })
   it('sem arte carregada nada é desenhado pelas peças (cai no vetor)', () => {
     const art = emptyArt()
-    expect(art.walk).toBeNull(); expect(art.trees).toBeNull(); expect(art.portals).toBeNull(); expect(art.bridge).toBeNull()
+    expect(art.walk).toBeNull(); expect(art.trees).toBeNull(); expect(art.portals).toBeNull(); expect(art.bridge).toBeNull(); expect(art.ground).toBeNull()
     expect(typeof drawPiece).toBe('function')
   })
 })

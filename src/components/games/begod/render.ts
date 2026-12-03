@@ -1,7 +1,7 @@
 // Begod: desenho do mundo isométrico no Canvas 2D (chão, ponte de luz, cenário, altares, personagem e neve).
 import { N, TILE_H, TILE_W, altarCenters, bridgeRows, riverColumns, startPoint, toScreen } from './world'
 import type { Dir, Dir8, Prop, World } from './world'
-import { WALK_ANCHOR, WALK_CELL, WALK_FRAMES, WALK_SCALE } from './atlas'
+import { WALK_ANCHOR, WALK_CELL, WALK_FRAMES, WALK_LANTERN, WALK_SCALE } from './atlas'
 import { drawPiece } from './sprites'
 import type { Art } from './sprites'
 
@@ -107,6 +107,20 @@ function drawGround(s: Scene) {
       }
       continue
     }
+    const ground = s.art.ground
+    if (ground) {
+      // laje de neve da arte; o escuro da noite e o calor da luz entram por cima, só dentro do losango
+      const roll = hash(x * 3 + 1, y * 5 + 2)
+      const list = roll < 0.06 ? ground.detail : ground.plain
+      const tile = list[Math.floor(hash(y, x + 7) * 977) % list.length]
+      const dw = tile.w * tile.scale, dh = tile.h * tile.scale
+      ctx.drawImage(tile.img, tile.sx, tile.sy, tile.w, tile.h, sx - dw / 2, sy - 1, dw, dh)
+      let near = 0
+      for (const light of lights) near = Math.max(near, light.k * Math.pow(Math.max(0, 1 - Math.hypot(x + 0.5 - light.x, y + 0.5 - light.y) / light.r), 1.5))
+      diamond(ctx, sx, sy); ctx.fillStyle = `rgba(6,8,16,${0.58 * (1 - near)})`; ctx.fill()
+      if (near > 0.02) { ctx.save(); ctx.globalCompositeOperation = 'lighter'; ctx.fillStyle = `rgba(255,120,40,${0.3 * near})`; ctx.fill(); ctx.restore() }
+      continue
+    }
     // neve noturna iluminada: a lanterna e os altares acesos esquentam o chão ao redor
     let lit = 0
     for (const light of lights) lit = Math.max(lit, light.k * Math.pow(Math.max(0, 1 - Math.hypot(x + 0.5 - light.x, y + 0.5 - light.y) / light.r), 1.5))
@@ -147,7 +161,7 @@ function drawTrail(s: Scene) {
       if (k) ctx.lineTo(p.sx, p.sy); else ctx.moveTo(p.sx, p.sy)
     }
     if (lit) { ctx.strokeStyle = 'rgba(255,85,0,.28)'; ctx.lineWidth = 9; ctx.stroke(); ctx.strokeStyle = 'rgba(255,180,90,.85)'; ctx.lineWidth = 2; ctx.stroke() }
-    else { ctx.strokeStyle = 'rgba(255,85,0,.2)'; ctx.lineWidth = 1.5; ctx.setLineDash([2, 9]); ctx.stroke(); ctx.setLineDash([]) }
+    else { ctx.strokeStyle = 'rgba(255,100,20,.42)'; ctx.lineWidth = 2.2; ctx.setLineDash([2, 8]); ctx.stroke(); ctx.setLineDash([]) }
   }
 }
 
@@ -281,6 +295,22 @@ function drawVector(ctx: CanvasRenderingContext2D, x: number, y: number, hero: H
   ctx.restore()
 }
 
+// Luz viva da lamparina: brilho no vidro, halo suave no ar e uma poça quente de luz no chão, com chama que tremula.
+function lanternLight(ctx: CanvasRenderingContext2D, x: number, y: number, groundY: number, time: number) {
+  const flicker = 0.88 + 0.08 * Math.sin(time * 9 + Math.sin(time * 3.7) * 2) + 0.04 * Math.sin(time * 23)
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'
+  const pool = ctx.createRadialGradient(x, groundY, 0, x, groundY, 30)
+  pool.addColorStop(0, 'rgba(255,140,50,.5)'); pool.addColorStop(0.55, 'rgba(255,100,20,.18)'); pool.addColorStop(1, 'rgba(255,85,0,0)')
+  ctx.translate(0, groundY); ctx.scale(1, 0.42); ctx.translate(0, -groundY)
+  ctx.globalAlpha = flicker; ctx.fillStyle = pool; ctx.beginPath(); ctx.arc(x, groundY, 30, 0, 6.2832); ctx.fill()
+  ctx.restore()
+  ctx.save(); ctx.globalCompositeOperation = 'lighter'
+  const halo = ctx.createRadialGradient(x, y, 0, x, y, 22)
+  halo.addColorStop(0, 'rgba(255,190,110,.6)'); halo.addColorStop(0.35, 'rgba(255,130,40,.22)'); halo.addColorStop(1, 'rgba(255,85,0,0)')
+  ctx.globalAlpha = flicker; ctx.fillStyle = halo; ctx.beginPath(); ctx.arc(x, y, 22, 0, 6.2832); ctx.fill()
+  ctx.restore()
+}
+
 function drawHero(s: Scene) {
   const { ctx, hero, sprite, time } = s
   const { sx, sy } = toScreen(hero.x, hero.y)
@@ -294,6 +324,8 @@ function drawHero(s: Scene) {
     ctx.save(); ctx.translate(sx, sy - bob)
     if (flip) ctx.scale(-1, 1)
     ctx.drawImage(s.art.walk, sxr, syr, cw, ch, -dw * WALK_ANCHOR.x, -dh * WALK_ANCHOR.y, dw, dh)
+    const lamp = WALK_LANTERN[frame]
+    if (lamp) lanternLight(ctx, -dw * WALK_ANCHOR.x + lamp[0] * WALK_SCALE, -dh * WALK_ANCHOR.y + lamp[1] * WALK_SCALE, dh * WALK_ANCHOR.y, time)
     ctx.restore()
     return
   }

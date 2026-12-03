@@ -3,7 +3,7 @@ export type Rect = { x: number; y: number; w: number; h: number }
 export type Dir8 = 'E' | 'SE' | 'S' | 'SW' | 'W' | 'NW' | 'N' | 'NE'
 
 export const ART_BASE = '/assets/games/begod-christmas/'
-export const SHEETS = { walk: 'begod-walk-sheet.webp', env: 'env-assets.webp', rocks: 'env-rocks.webp', portals: 'portals-sheet.webp' } as const
+export const SHEETS = { walk: 'begod-walk-sheet.webp', env: 'env-assets.webp', rocks: 'env-rocks.webp', portals: 'portals-sheet.webp', terrain: 'terrain-kit.webp' } as const
 
 // ---- Begod andando: grade 4×4 de quadros de 672×378 (2688×1512) ----
 export const WALK_CELL = { w: 672, h: 378, cols: 4 }
@@ -18,6 +18,8 @@ export const WALK_FRAMES: Record<Dir8, { frames: readonly number[]; flip: boolea
   NW: { frames: [13, 14, 15, 14], flip: true },
   N: { frames: [13, 14, 15, 14], flip: false },
 }
+// Centro da lamparina em cada quadro (pixels do quadro; null = escondida pelo corpo)
+export const WALK_LANTERN: readonly (readonly [number, number] | null)[] = [[288,277],[314,283],null,null,[369,247],[403,253],[391,289],[405,269],[266,234],[295,252],[292,233],[310,253],[392,231],null,[429,248],[406,220]]
 export const WALK_SCALE = 0.3 // altura do Begod ≈ 100 px na tela
 export const WALK_ANCHOR = { x: 0.5, y: 0.9 } // pés dentro do quadro
 
@@ -56,4 +58,15 @@ export const PORTALS: readonly { off: PieceDef; on: PieceDef }[] = [
   { off: { x: 1215, y: 171, w: 352, h: 497, scale: 0.23, base: 14 }, on: { x: 1210, y: 814, w: 347, h: 514, scale: 0.23, base: 30 } },
   { off: { x: 1692, y: 330, w: 466, h: 326, scale: 0.18, base: 14 }, on: { x: 1694, y: 796, w: 463, h: 540, scale: 0.18, base: 14 } },
   { off: { x: 2298, y: 269, w: 244, h: 358, scale: 0.3, base: 14 }, on: { x: 2258, y: 814, w: 341, h: 512, scale: 0.3, base: 34 } },
+]
+
+// ---- chão: lajes de neve (folha 1376×768); a face de cima mede ≈ 204 px e vira 1 célula (≈ 66 px na tela) ----
+export const TERRAIN_PLAIN: readonly PieceDef[] = [
+  { x: 47, y: 111, w: 208, h: 118, scale: 0.325, base: 0 },
+  { x: 264, y: 110, w: 209, h: 119, scale: 0.325, base: 0 },
+  { x: 50, y: 329, w: 205, h: 124, scale: 0.325, base: 0 },
+]
+export const TERRAIN_DETAIL: readonly PieceDef[] = [
+  { x: 485, y: 109, w: 202, h: 119, scale: 0.325, base: 0 },
+  { x: 1122, y: 107, w: 210, h: 122, scale: 0.325, base: 0 },
 ]

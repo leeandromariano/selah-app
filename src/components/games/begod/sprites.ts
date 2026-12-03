@@ -1,5 +1,5 @@
 // Begod: carregador seguro das folhas de arte. Cada folha falha sozinha (null) e o desenho cai no vetor correspondente.
-import { ART_BASE, BRIDGE, PORTALS, ROCKS, RUINS, SHEETS, TREES } from './atlas'
+import { ART_BASE, BRIDGE, PORTALS, ROCKS, RUINS, SHEETS, TERRAIN_DETAIL, TERRAIN_PLAIN, TREES } from './atlas'
 import type { PieceDef } from './atlas'
 
 export type Piece = { img: CanvasImageSource; sx: number; sy: number; w: number; h: number; scale: number; base: number }
@@ -7,6 +7,7 @@ export type Art = {
   walk: HTMLImageElement | null
   trees: Piece[] | null; ruins: Piece[] | null; bridge: Piece | null
   rocks: Piece[] | null
+  ground: { plain: Piece[]; detail: Piece[] } | null
   portals: { off: Piece; on: Piece }[] | null
 }
 
@@ -38,8 +39,8 @@ function fadedTop(img: HTMLImageElement, d: PieceDef): Piece | null {
 }
 
 export async function loadArt(): Promise<Art> {
-  const [walk, env, rocks, portals] = await Promise.all([
-    loadImage(ART_BASE + SHEETS.walk), loadImage(ART_BASE + SHEETS.env), loadImage(ART_BASE + SHEETS.rocks), loadImage(ART_BASE + SHEETS.portals),
+  const [walk, env, rocks, portals, terrain] = await Promise.all([
+    loadImage(ART_BASE + SHEETS.walk), loadImage(ART_BASE + SHEETS.env), loadImage(ART_BASE + SHEETS.rocks), loadImage(ART_BASE + SHEETS.portals), loadImage(ART_BASE + SHEETS.terrain),
   ])
   let portalPieces: Art['portals'] = null
   if (portals) {
@@ -53,10 +54,11 @@ export async function loadArt(): Promise<Art> {
     bridge: env ? piece(env, BRIDGE) : null,
     rocks: rocks ? ROCKS.map(d => piece(rocks, d)) : null,
     portals: portalPieces,
+    ground: terrain ? { plain: TERRAIN_PLAIN.map(d => piece(terrain, d)), detail: TERRAIN_DETAIL.map(d => piece(terrain, d)) } : null,
   }
 }
 
-export const emptyArt = (): Art => ({ walk: null, trees: null, ruins: null, bridge: null, rocks: null, portals: null })
+export const emptyArt = (): Art => ({ walk: null, trees: null, ruins: null, bridge: null, rocks: null, portals: null, ground: null })
 
 // Desenha a peça com o centro da borda de baixo em (x, y); `k` multiplica a escala.
 export function drawPiece(ctx: CanvasRenderingContext2D, p: Piece, x: number, y: number, k = 1, flip = false) {
