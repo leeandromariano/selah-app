@@ -25,4 +25,13 @@ describe('Bereia', () => {
     expect(screen.getByRole('group', { name: /LOGOS, em breve/ })).toHaveTextContent('Em breve')
     expect(document.querySelector('a[href="#bereia/logos"]')).toBeNull()
   })
+  it('o Begod abre para o OWNER e aparece como em breve para os demais', () => {
+    const { unmount } = render(<BereiaHub logosOpen />)
+    expect(screen.getByRole('link', { name: /Begod/ })).toHaveAttribute('href', '#bereia/begod')
+    unmount()
+    render(<BereiaHub />)
+    expect(screen.queryByRole('link', { name: /Begod/ })).toBeNull()
+    expect(screen.getByRole('group', { name: /Begod, em breve/ })).toHaveTextContent('Em breve')
+    expect(document.querySelector('a[href="#bereia/begod"]')).toBeNull()
+  })
 })
