@@ -57,3 +57,10 @@
 .begod-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
 .begod-note { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--muted); }
 @media (prefers-reduced-motion: reduce) { .begod-prompt { animation: none; } .begod-wrong { animation: none; } }
+
+.begod-badge { display: flex; align-items: center; gap: 14px; margin: 14px 0 4px; padding: 10px 14px; border: 1px solid rgba(255, 85, 0, .4); border-radius: 14px; background: rgba(255, 255, 255, .04); text-align: left; }
+.begod-badge div { display: grid; gap: 2px; }
+.begod-badge strong { color: #F4F1EA; }
+.begod-badge span { font-size: .82rem; color: rgba(244, 241, 234, .7); }
+.begod-badge img { flex: none; width: clamp(80px, 24vw, 112px); }
+.begod-badge .special-badge.is-earned { filter: drop-shadow(0 0 10px rgba(255, 85, 0, .5)); }

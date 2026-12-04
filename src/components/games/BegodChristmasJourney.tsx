@@ -7,6 +7,7 @@ import type { Flake, Hero, Sprite } from './begod/render'
 import { emptyArt, loadArt } from './begod/sprites'
 import type { Art } from './begod/sprites'
 import { riddles } from './begod/riddles'
+import { SpecialBadge } from '../../journey/SpecialBadge'
 import { TILE_H, bridgeFor, buildWorld, canStand, facing, facing8, findPath, nearestAltar, screenToWorldDirection, startPoint, toScreen, toWorld } from './begod/world'
 import type { Vec } from './begod/world'
 import './begod/begod.css'
@@ -19,6 +20,7 @@ const MUTE_KEY = 'coram-begod-muted'
 const SPEED = 4.4
 const total = riddles.length
 
+type BadgeState = 'saving' | 'saved' | 'offline'
 type ModalState = { index: number; wrong: number[]; hint: boolean; done: boolean }
 type Game = {
   hero: Hero; path: Vec[]; keys: Set<string>; stick: { x: number; y: number }; cam: { sx: number; sy: number }
@@ -47,6 +49,7 @@ export default function BegodChristmasJourney() {
   const [near, setNear] = useState(-1)
   const [modal, setModal] = useState<ModalState | null>(null)
   const [finish, setFinish] = useState<{ seconds: number } | null>(null)
+  const [badge, setBadge] = useState<BadgeState>('saving')
   const [muted, setMuted] = useState(readMuted)
   const [elapsed, setElapsed] = useState(0)
   const [spriteMode, setSpriteMode] = useState<'loading' | 'sprite' | 'vector'>('loading')
@@ -191,10 +194,19 @@ export default function BegodChristmasJourney() {
       setModal({ ...modal, wrong: [...modal.wrong, option] })
     }
   }
+  // A insígnia fica na conta (Minha Jornada → Minhas Conquistas). Sem login ou sem rede, o jogo segue e avisa.
+  const awardBadge = async () => {
+    setBadge('saving')
+    try {
+      const [{ createAchievementsRepository }, { supabase }] = await Promise.all([import('../../journey/achievements'), import('../../lib/supabase')])
+      await createAchievementsRepository(supabase).award('begod-estrela-belem')
+      setBadge('saved')
+    } catch { setBadge('offline') }
+  }
   const closeRiddle = () => {
     const g = game.current
     setModal(null)
-    if (g.solved.every(Boolean)) { const seconds = Math.round((performance.now() - g.startedAt) / 1000); setElapsed(seconds); setFinish({ seconds }); audioRef.current?.finale() }
+    if (g.solved.every(Boolean)) { const seconds = Math.round((performance.now() - g.startedAt) / 1000); setElapsed(seconds); setFinish({ seconds }); audioRef.current?.finale(); void awardBadge() }
   }
   const toggleMute = () => { const next = !muted; setMuted(next); audioRef.current?.setMuted(next); try { localStorage.setItem(MUTE_KEY, next ? '1' : '0') } catch { /* sem armazenamento */ } }
   const restart = () => {
@@ -261,6 +273,7 @@ export default function BegodChristmasJourney() {
           <h2 id="begod-final-title">A estrela chegou a Belém</h2>
           <div className="begod-stats"><div><strong>{clock(finish.seconds)}</strong><span>tempo de jornada</span></div><div><strong>{total}/{total}</strong><span>relíquias</span></div></div>
           <ul className="begod-relic-list">{riddles.map(r => <li key={r.id}>✦ {r.relic}</li>)}</ul>
+          <div className="begod-badge"><SpecialBadge badge="begod-estrela-belem" size={112} earned={badge !== 'offline'} /><div><strong>Insígnia Guardião da Estrela</strong><span role="status">{badge === 'saving' ? 'Guardando na sua conta…' : badge === 'saved' ? 'Conquista guardada em Minha Jornada.' : 'Não consegui guardar agora. Entre na sua conta e jogue de novo para receber.'}</span></div></div>
           <div className="begod-actions"><button type="button" className="begod-next" onClick={() => void share()}>Compartilhar</button><button type="button" className="begod-link" onClick={restart}>Jogar de novo</button><a className="begod-link" href="#bereia">Voltar à Bereia</a></div>
           <p className="begod-note" role="status">{note}</p>
         </div>
