@@ -38,7 +38,10 @@
 .begod-riddle { margin: 0; line-height: 1.6; color: var(--ink); font-size: 15px; }
 .begod-options { display: grid; gap: 8px; }
 .begod-option { text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .04); color: var(--ink); font: 600 14px/1.4 inherit; cursor: pointer; transition: border-color .15s, background .15s; }
-.begod-option:hover:not(:disabled), .begod-option:focus-visible { border-color: var(--ember); background: rgba(255, 85, 0, .1); outline: none; }
+.begod-option:focus-visible { border-color: var(--ember); background: rgba(255, 85, 0, .1); outline: none; }
+/* realce de passar o mouse só onde há mouse: no toque ele ficaria "preso" e pareceria uma resposta marcada */
+@media (hover: hover) { .begod-option:hover:not(:disabled) { border-color: var(--ember); background: rgba(255, 85, 0, .1); } }
+.begod-card:focus { outline: none; }
 .begod-option:disabled { opacity: .4; text-decoration: line-through; cursor: not-allowed; }
 .begod-wrong { margin: 0; color: #ffb48a; font-size: 13px; animation: begod-shake .35s; }
 @keyframes begod-shake { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }

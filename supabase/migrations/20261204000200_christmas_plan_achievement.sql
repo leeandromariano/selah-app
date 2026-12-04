@@ -28,3 +28,6 @@ where plan_id = 'natal-lucas-2026' and cardinality(completed_days) = 24
 on conflict do nothing;
 
 commit;
+
+-- Faz a API enxergar as funções novas na hora.
+notify pgrst, 'reload schema';

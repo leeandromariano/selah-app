@@ -223,7 +223,15 @@ export default function BegodChristmasJourney() {
 
   const riddle = modal ? riddles[modal.index] : null
   const count = solved.filter(Boolean).length
-  useEffect(() => { if (modal) document.querySelector<HTMLElement>('.begod-option:not(:disabled), .begod-next')?.focus() }, [modal])
+  // Ao abrir o enigma o foco vai para o cartão, nunca para uma resposta: nenhuma opção pode parecer já escolhida.
+  const riddleRef = useRef<HTMLDivElement>(null)
+  const openIndex = modal?.index, openDone = modal?.done, misses = modal?.wrong.length
+  useEffect(() => {
+    if (openIndex === undefined) return
+    const card = riddleRef.current
+    const target = openDone ? card?.querySelector<HTMLElement>('.begod-next') : card
+    target?.focus({ preventScroll: true })
+  }, [openIndex, openDone, misses])
 
   return <section className="begod" aria-label="Begod: A Jornada da Estrela de Belém">
     <div className="begod-stage" ref={stageRef} data-sprite={spriteMode}>
@@ -247,7 +255,7 @@ export default function BegodChristmasJourney() {
       <div className="begod-stick" onPointerDown={stickStart} onPointerMove={stickMove} onPointerUp={stickEnd} onPointerCancel={stickEnd} aria-hidden="true"><span ref={knobRef} /></div>
 
       {riddle && modal && <div className="begod-modal" role="dialog" aria-modal="true" aria-labelledby="begod-riddle-title">
-        <div className="begod-card">
+        <div className="begod-card" ref={riddleRef} tabIndex={-1}>
           <div className="begod-eyebrow">{riddle.portal.toUpperCase()} · {modal.index + 1} DE {total}</div>
           <h2 id="begod-riddle-title">{modal.done ? 'A chama acendeu' : 'Decifre o enigma'}</h2>
           <p className="begod-riddle">{modal.done ? riddle.reveal : riddle.riddle}</p>
@@ -273,7 +281,7 @@ export default function BegodChristmasJourney() {
           <h2 id="begod-final-title">A estrela chegou a Belém</h2>
           <div className="begod-stats"><div><strong>{clock(finish.seconds)}</strong><span>tempo de jornada</span></div><div><strong>{total}/{total}</strong><span>relíquias</span></div></div>
           <ul className="begod-relic-list">{riddles.map(r => <li key={r.id}>✦ {r.relic}</li>)}</ul>
-          <div className="begod-badge"><SpecialBadge badge="begod-estrela-belem" size={112} earned={badge !== 'offline'} /><div><strong>Insígnia Guardião da Estrela</strong><span role="status">{badge === 'saving' ? 'Guardando na sua conta…' : badge === 'saved' ? 'Conquista guardada em Minha Jornada.' : 'Não consegui guardar agora. Entre na sua conta e jogue de novo para receber.'}</span></div></div>
+          <div className="begod-badge"><SpecialBadge badge="begod-estrela-belem" size={112} earned={badge !== 'offline'} /><div><strong>Insígnia Guardião da Estrela</strong><span role="status">{badge === 'saving' ? 'Guardando na sua conta…' : badge === 'saved' ? 'Conquista guardada em Minha Jornada.' : 'Não consegui guardar agora. Sua jornada continua aqui: tente de novo em instantes.'}</span>{badge === 'offline' && <button type="button" className="begod-link" onClick={() => void awardBadge()}>Tentar guardar de novo</button>}</div></div>
           <div className="begod-actions"><button type="button" className="begod-next" onClick={() => void share()}>Compartilhar</button><button type="button" className="begod-link" onClick={restart}>Jogar de novo</button><a className="begod-link" href="#bereia">Voltar à Bereia</a></div>
           <p className="begod-note" role="status">{note}</p>
         </div>
