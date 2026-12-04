@@ -1,4 +1,4 @@
-// CORAM // LOGOS, Modo História: gatilhos de arena (tempestades, faróis, torres, zonas e selos), objetivos da fase e as máquinas de estado dos chefes.
+// CORAM // PHAROS, Modo História: gatilhos de arena (tempestades, faróis, torres, zonas e selos), objetivos da fase e as máquinas de estado dos chefes.
 // Roda como gancho da simulação (g.hook); o desenho fica em render.ts.
 import type { Armadura } from './rules'
 import type { BossId, PhaseDef } from './campaign'

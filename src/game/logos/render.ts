@@ -1,4 +1,4 @@
-// CORAM // LOGOS: desenho da arena no canvas. Só lê o estado da simulação; nada aqui passa pelo React.
+// CORAM // PHAROS: desenho da arena no canvas. Só lê o estado da simulação; nada aqui passa pelo React.
 import { isVisible, tuning, type Enemy, type Game } from './sim'
 
 const bossColor = { tentador: '#4a2c6a', sentinela: '#1d2233', acusador: '#4a2222', dragao: '#5a1a12' } as const

@@ -150,8 +150,8 @@ export function LogosGame({ mode, armadura, repo, touch, onExit, onSaved, onAgai
   const title = phase === 'won' ? 'VITÓRIA // ESTÁ CONSUMADO' : mode === 'vigilia' ? 'A VIGÍLIA TERMINOU' : 'O FAROL NÃO RESISTIU'
 
   return <div className="lg-game" ref={rootRef} data-touch={touch ? 'true' : 'false'} data-mode={mode} data-hurt="false">
-    <canvas ref={canvasRef} className="lg-canvas" aria-label="Arena do CORAM // LOGOS" role="img" />
-    <div className="lg-brand"><b>CORAM // LOGOS</b><small>{story ? story.name : mode === 'vigilia' ? 'Vigília na Arena' : 'Protocolo Farol'}</small></div>
+    <canvas ref={canvasRef} className="lg-canvas" aria-label="Arena do CORAM // PHAROS" role="img" />
+    <div className="lg-brand"><b>CORAM // PHAROS</b><small>{story ? story.name : mode === 'vigilia' ? 'Vigília na Arena' : 'Protocolo Farol'}</small></div>
     <button type="button" className="lg-quit" onClick={() => { forfeit(game); setPhase(game.phase) }} disabled={phase !== 'playing'}>Desistir</button>
     <div className="lg-top" aria-live="off">
       <span className="lg-top-side" data-k="left" />

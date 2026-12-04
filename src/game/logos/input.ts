@@ -1,4 +1,4 @@
-// CORAM // LOGOS: controles. Teclado e mouse no computador; analógico flutuante e botões no celular. Escreve direto no estado da simulação.
+// CORAM // PHAROS: controles. Teclado e mouse no computador; analógico flutuante e botões no celular. Escreve direto no estado da simulação.
 import type { Game } from './sim'
 import { toWorld, type View } from './render'
 

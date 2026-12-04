@@ -22,7 +22,7 @@ export function FragmentsGrid({ fragments }: { fragments: Fragment[] }) {
 
 const defaultRepository = createLogosRepository(supabase)
 
-// Seção da Minha Jornada: progresso e fragmentos do LOGOS. Se não der para carregar, some sem atrapalhar o resto da página.
+// Seção da Minha Jornada: progresso e fragmentos do PHAROS. Se não der para carregar, some sem atrapalhar o resto da página.
 export function JourneyLogos({ repo = defaultRepository }: { repo?: Pick<typeof defaultRepository, 'campaign'> }) {
   const [fragments, setFragments] = useState<Fragment[] | null>(null)
   useEffect(() => {
@@ -32,8 +32,8 @@ export function JourneyLogos({ repo = defaultRepository }: { repo?: Pick<typeof 
   }, [repo])
   if (!fragments) return null
   return <section className="journey-logos" aria-labelledby="journey-logos-title">
-    <div className="journey-logos-head"><h2 id="journey-logos-title">Fragmentos Bíblicos</h2><span>{fragments.length} de {phases.length} · CORAM // LOGOS</span></div>
-    {fragments.length === 0 && <p className="muted">Vença as fases do Modo História do CORAM // LOGOS para colecionar um fragmento por fase. <a className="text-link" href="#bereia/logos">Jogar agora →</a></p>}
+    <div className="journey-logos-head"><h2 id="journey-logos-title">Fragmentos Bíblicos</h2><span>{fragments.length} de {phases.length} · CORAM // PHAROS</span></div>
+    {fragments.length === 0 && <p className="muted">Vença as fases do Modo História do CORAM // PHAROS para colecionar um fragmento por fase. <a className="text-link" href="#bereia/logos">Jogar agora →</a></p>}
     <FragmentsGrid fragments={fragments} />
   </section>
 }

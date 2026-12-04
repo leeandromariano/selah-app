@@ -28,7 +28,7 @@
 }
 @media (prefers-reduced-motion: reduce) { .bereia-card { transition: none; } .bereia-card:hover { transform: none; } }
 
-/* Destaques no topo da Bereia (CORAM // LOGOS e Begod): borda em brasa, botão e arte à direita */
+/* Destaques no topo da Bereia (CORAM // PHAROS e Begod): borda em brasa, botão e arte à direita */
 .logos-hero { display: grid; grid-template-columns: minmax(0, 1fr) auto 128px; grid-template-areas: "text go art"; align-items: center; gap: 18px; min-height: 134px; margin: 8px 0 10px; padding: 18px 12px 18px 20px; border-radius: 18px; border: 1px solid rgba(255, 122, 46, .6); background: radial-gradient(420px 220px at 92% 50%, rgba(255, 110, 30, .34), transparent 70%), linear-gradient(100deg, #17110f 30%, #24140d); color: #f3ebe0; text-decoration: none; box-shadow: 0 0 22px rgba(255, 105, 25, .26), inset 0 0 24px rgba(255, 105, 25, .08); transition: border-color .16s ease, box-shadow .16s ease; }
 .logos-hero:hover, .logos-hero:focus-visible { border-color: #ff9a52; box-shadow: 0 0 34px rgba(255, 115, 35, .42), inset 0 0 24px rgba(255, 105, 25, .12); }
 .logos-hero:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }

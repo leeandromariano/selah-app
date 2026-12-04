@@ -103,7 +103,7 @@ export default function LogosPage({ repo = defaultRepository }: { repo?: LogosRe
   const [touch] = useState(coarse)
 
   if (error) return <div className="lg-page"><div className="info" role="alert">{error} <button className="button secondary" onClick={() => location.reload()}>Tentar novamente</button></div></div>
-  if (!state) return <div className="lg-page"><p role="status">Abrindo o CORAM // LOGOS…</p></div>
+  if (!state) return <div className="lg-page"><p role="status">Abrindo o CORAM // PHAROS…</p></div>
   const level = levelFromXp(state.xp), xpInLevel = state.xp % xpPerLevel, current = modes.find(m => m.id === mode) ?? modes[0]
 
   const refreshFragments = () => { repo.campaign().then(setFragments).catch(() => undefined) }
@@ -115,8 +115,8 @@ export default function LogosPage({ repo = defaultRepository }: { repo?: LogosRe
   return <div className="lg-page">
     <header className="lg-header">
       <a className="lg-exit" href="#bereia"><IconArrow />Voltar ao Bereia</a>
-      <div className="lg-title"><b>CORAM // LOGOS</b><small>{screen === 'armadura' ? 'Armadura & Arsenal // Equipamento' : screen === 'campanha' ? 'Modo História // Campanha' : screen === 'fragmentos' ? 'Fragmentos Bíblicos' : 'The Spiritual Warfare Tactical Arena'}</small></div>
-      <nav className="lg-tabs" aria-label="Seções do LOGOS">
+      <div className="lg-title"><b>CORAM // PHAROS</b><small>{screen === 'armadura' ? 'Armadura & Arsenal // Equipamento' : screen === 'campanha' ? 'Modo História // Campanha' : screen === 'fragmentos' ? 'Fragmentos Bíblicos' : 'The Spiritual Warfare Tactical Arena'}</small></div>
+      <nav className="lg-tabs" aria-label="Seções do PHAROS">
         <button type="button" aria-current={screen === 'lobby' ? 'page' : undefined} onClick={() => setScreen('lobby')}>Lobby</button>
         <button type="button" aria-current={screen === 'campanha' ? 'page' : undefined} onClick={() => setScreen('campanha')}>Campanha</button>
         <button type="button" aria-current={screen === 'armadura' ? 'page' : undefined} onClick={() => setScreen('armadura')}>Armadura</button>

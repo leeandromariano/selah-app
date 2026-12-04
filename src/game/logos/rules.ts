@@ -1,4 +1,4 @@
-// CORAM // LOGOS: regras que valem para o lobby, a armadura e a partida. O servidor confere custo e prêmio; aqui só se mostra e se aplica.
+// CORAM // PHAROS: regras que valem para o lobby, a armadura e a partida. O servidor confere custo e prêmio; aqui só se mostra e se aplica.
 export const pieceIds = ['cinturao', 'coraca', 'sandalias', 'escudo', 'capacete', 'espada'] as const
 export type PieceId = (typeof pieceIds)[number]
 export type Armadura = Record<PieceId, number>

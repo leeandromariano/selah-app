@@ -44,10 +44,10 @@ import { CoramWrapped } from './components/CoramWrapped'
 import { BottomNav, StreakBadge, TopNav } from './components/GlobalNav'
 import { useViewport } from './components/navigation'
 
-// CORAM // LOGOS carrega só quando a pessoa abre o jogo: o motor e o canvas não entram no pacote principal.
+// CORAM // PHAROS carrega só quando a pessoa abre o jogo: o motor e o canvas não entram no pacote principal.
 import { LogosSoon } from './game/logos/LogosSoon'
 const LogosPage = lazy(() => import('./game/logos/LogosPage'))
-// Begod (mini-game de Natal): aberto só para o OWNER; para os demais aparece como "em breve" e não está na lista pública de jogos da Bereia.
+// Begod (mini-game de Natal): aberto a todas as contas; fica como destaque, fora da lista de jogos da Bereia.
 const BegodPage = lazy(() => import('./components/games/BegodChristmasJourney'))
 const bibleAnnotationStore = createBibleAnnotationStore(supabase)
 
@@ -114,8 +114,8 @@ function AppContent() {
     {page === 'bereia' && <BereiaHub logosOpen={logosOpen} />}
     {page === 'plano-de-leitura' && <ReadingPlansPage />}
     {(page === 'recap' || page.startsWith('recap/')) && <CoramWrapped page={page} />}
-    {page === 'bereia/logos' && (logosOpen ? <Suspense fallback={<p role="status">Abrindo o CORAM // LOGOS…</p>}><LogosPage /></Suspense> : auth.ownerLoading ? <p role="status">Verificando acesso…</p> : <LogosSoon />)}
-    {page === 'bereia/begod' && (logosOpen ? <Suspense fallback={<p role="status">Abrindo o Begod…</p>}><BegodPage /></Suspense> : auth.ownerLoading ? <p role="status">Verificando acesso…</p> : <div className="info" role="status">O Begod chega em breve. <a href="#bereia">Voltar à Bereia →</a></div>)}
+    {page === 'bereia/logos' && (logosOpen ? <Suspense fallback={<p role="status">Abrindo o CORAM // PHAROS…</p>}><LogosPage /></Suspense> : auth.ownerLoading ? <p role="status">Verificando acesso…</p> : <LogosSoon />)}
+    {page === 'bereia/begod' && <Suspense fallback={<p role="status">Abrindo o Begod…</p>}><BegodPage /></Suspense>}
     {(gameArts[page] || duelCode) && <div className="game-v2" data-art={gameArts[page] ?? 'duelo'}>
       {page === 'bereia/duelo' && <DuelHub />}
       {duelCode && <DuelRoom key={duelCode} code={duelCode} />}

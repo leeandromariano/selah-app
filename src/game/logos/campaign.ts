@@ -1,4 +1,4 @@
-// CORAM // LOGOS, Modo História: 4 Atos e 16 fases. Os textos de tema são nossos; dos versículos só se guarda a referência.
+// CORAM // PHAROS, Modo História: 4 Atos e 16 fases. Os textos de tema são nossos; dos versículos só se guarda a referência.
 export type ObjectiveKind = 'kills' | 'survive' | 'beacons' | 'towers' | 'seals' | 'boss'
 export type BossId = 'tentador' | 'sentinela' | 'acusador' | 'dragao'
 export type Objective = { kind: ObjectiveKind; target: number; label: string }

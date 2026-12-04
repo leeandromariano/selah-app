@@ -11,7 +11,7 @@ function add(g: Game, kind: EnemyKind, x: number, y: number) {
 const run = (g: Game, seconds: number) => { for (let i = 0; i < seconds * 60; i++) update(g, 1 / 60) }
 const calm = (g: Game) => { g.breather = 999; g.queue = []; g.enemies = [] }
 
-describe('LOGOS: regras da armadura', () => {
+describe('PHAROS: regras da armadura', () => {
   it('nível 1 de tudo é o básico; cada nível melhora a peça', () => {
     const base = perksFor(emptyArmadura())
     expect(base).toMatchObject({ maxHp: 100, maxAp: 20, speed: 1, shieldSeconds: 4, damage: 1 })
@@ -27,7 +27,7 @@ describe('LOGOS: regras da armadura', () => {
   it('300 de experiência por nível', () => { expect([0, 299, 300, 900].map(levelFromXp)).toEqual([1, 1, 2, 4]) })
 })
 
-describe('LOGOS: movimento e disparo', () => {
+describe('PHAROS: movimento e disparo', () => {
   it('WASD move na velocidade do jogador e a arena segura nas bordas', () => {
     const g = newGame(); calm(g)
     const x0 = g.player.x
@@ -90,7 +90,7 @@ describe('LOGOS: movimento e disparo', () => {
   })
 })
 
-describe('LOGOS: habilidades', () => {
+describe('PHAROS: habilidades', () => {
   it('[C] Pulso de Revelação empurra e revela, e entra em recarga', () => {
     const g = newGame(); calm(g)
     const near = add(g, 'sombra', g.player.x + 100, g.player.y); near.speed = 0
@@ -189,7 +189,7 @@ describe('LOGOS: habilidades', () => {
   })
 })
 
-describe('LOGOS: Vigília na Arena', () => {
+describe('PHAROS: Vigília na Arena', () => {
   it('as ondas começam sozinhas e a Bênção aparece a cada 3 ondas', () => {
     const g = newGame(); g.player.invuln = 1e9
     run(g, 2.5)
@@ -224,7 +224,7 @@ describe('LOGOS: Vigília na Arena', () => {
   })
 })
 
-describe('LOGOS: Protocolo Farol', () => {
+describe('PHAROS: Protocolo Farol', () => {
   it('começa na névoa com 90 segundos e o altar do outro lado do mapa', () => {
     const g = newGame('farol')
     expect(g.farol.timeLeft).toBe(tuning.farol.limit); expect(g.farol.stage).toBe('advance')

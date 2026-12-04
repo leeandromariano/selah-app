@@ -1,4 +1,4 @@
-// CORAM // LOGOS: a simulação da arena. TypeScript puro, sem React e sem canvas: roda a 60 fps e é testável passo a passo.
+// CORAM // PHAROS: a simulação da arena. TypeScript puro, sem React e sem canvas: roda a 60 fps e é testável passo a passo.
 import { perksFor, type Armadura, type Perks } from './rules'
 import type { StoryState } from './story'
 

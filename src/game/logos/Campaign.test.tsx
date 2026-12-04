@@ -21,7 +21,7 @@ function fakeRepo(fragments: Fragment[] = []) {
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
-describe('LOGOS: Campanha', () => {
+describe('PHAROS: Campanha', () => {
   it('o lobby mostra o próximo passo da história e o mapa tem 16 fases com os estados certos', async () => {
     const { repo } = fakeRepo([frag(1), frag(2), frag(3)])
     const user = userEvent.setup()
@@ -83,7 +83,7 @@ describe('LOGOS: Campanha', () => {
   })
 })
 
-describe('LOGOS: tela de Vitória', () => {
+describe('PHAROS: tela de Vitória', () => {
   const phase = phases[6]
   const base = { phase, won: true, kills: 14, seconds: 161, error: '', nextPhase: phases[7], onNext: vi.fn(), onAgain: vi.fn(), onExit: vi.fn() }
   const saved = { ...state(), xp: 650, reward: { sparks: 260, xp: 130 }, fragment: { phase: 7, reference: 'Salmos 23:4', is_new: true } }
@@ -124,19 +124,19 @@ describe('LOGOS: tela de Vitória', () => {
   })
 })
 
-describe('LOGOS: card do fragmento e Minha Jornada', () => {
+describe('PHAROS: card do fragmento e Minha Jornada', () => {
   it('o card traz a referência e o tema, sem citar versículo', () => {
     const texts: string[] = []
     const ctx = new Proxy({ measureText: (t: string) => ({ width: t.length * 20 }), fillText: (t: string) => { texts.push(t) }, createLinearGradient: () => ({ addColorStop: () => undefined }), createRadialGradient: () => ({ addColorStop: () => undefined }) }, { get: (t, k) => (k in t ? (t as never)[k] : () => undefined), set: () => true }) as unknown as FragmentContext
     drawFragmentCard(ctx, { reference: 'Salmos 23:4', theme: 'Sem medo, mesmo no vale.', phaseName: 'A Travessia · Ato II', label: 'Ato II · Fase 3 concluída', host: 'coram.app' })
-    expect(texts).toEqual(expect.arrayContaining(['CORAM // LOGOS', 'FRAGMENTO DESBLOQUEADO', 'Salmos 23:4', 'A Travessia · Ato II', 'coram.app']))
+    expect(texts).toEqual(expect.arrayContaining(['CORAM // PHAROS', 'FRAGMENTO DESBLOQUEADO', 'Salmos 23:4', 'A Travessia · Ato II', 'coram.app']))
     expect(wrapLines({ measureText: t => ({ width: t.length * 10 }) }, 'uma frase longa para quebrar em linhas curtas', 120).length).toBeGreaterThan(2)
   })
   it('Minha Jornada lista os fragmentos; sem nenhum, convida a jogar; se falhar, some', async () => {
     const some = createLogosRepository({ rpc: () => ({ abortSignal: async () => ({ data: { fragments: [frag(1), frag(2)] }, error: null }) }) } as never)
     const { unmount } = render(<JourneyLogos repo={some} />)
     expect(await screen.findByRole('heading', { name: 'Fragmentos Bíblicos' })).toBeVisible()
-    expect(screen.getByText('2 de 16 · CORAM // LOGOS')).toBeVisible(); expect(screen.getByText('Mateus 4:4')).toBeVisible()
+    expect(screen.getByText('2 de 16 · CORAM // PHAROS')).toBeVisible(); expect(screen.getByText('Mateus 4:4')).toBeVisible()
     unmount()
     const none = createLogosRepository({ rpc: () => ({ abortSignal: async () => ({ data: { fragments: [] }, error: null }) }) } as never)
     const second = render(<JourneyLogos repo={none} />)
@@ -148,7 +148,7 @@ describe('LOGOS: card do fragmento e Minha Jornada', () => {
   })
 })
 
-describe('LOGOS: repositório da campanha', () => {
+describe('PHAROS: repositório da campanha', () => {
   const rpc = (data: unknown, error: { message: string } | null = null) => ({ rpc: vi.fn(() => ({ abortSignal: () => Promise.resolve({ data, error }) })) })
   const full = { sparks: 10, xp: 5, level: 1, vigilia_best_wave: 0, vigilia_runs: 0, farol_runs: 0, farol_wins: 0, kills_total: 0, armadura: emptyArmadura() }
   it('lê os fragmentos e descarta lixo', async () => {
@@ -169,7 +169,7 @@ describe('LOGOS: repositório da campanha', () => {
   })
 })
 
-describe('LOGOS: pintura do mapa', () => {
+describe('PHAROS: pintura do mapa', () => {
   it('mostra a pintura só quando ela carrega; sem o arquivo, fica o desenho em SVG', async () => {
     const { Campaign } = await import('./CampaignMap')
     const { fireEvent } = await import('@testing-library/react')

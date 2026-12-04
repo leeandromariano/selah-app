@@ -31,7 +31,7 @@ export function drawFragmentCard(ctx: FragmentContext, data: FragmentCardData) {
   ctx.fillStyle = glow; ctx.fillRect(0, 0, w, h)
   ctx.strokeStyle = '#ff7a2e'; ctx.lineWidth = 6; ctx.strokeRect(120, 360, w - 240, 1000)
   ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic'
-  ctx.fillStyle = '#ff9a52'; ctx.font = `800 44px ${sans}`; ctx.fillText('CORAM // LOGOS', w / 2, 250)
+  ctx.fillStyle = '#ff9a52'; ctx.font = `800 44px ${sans}`; ctx.fillText('CORAM // PHAROS', w / 2, 250)
   ctx.fillStyle = '#a89c90'; ctx.font = `700 38px ${sans}`; ctx.fillText(data.label.toUpperCase(), w / 2, 450)
   ctx.fillStyle = '#ff7a2e'; ctx.font = `800 64px ${sans}`; ctx.fillText('FRAGMENTO DESBLOQUEADO', w / 2, 620, w - 300)
   ctx.fillStyle = '#f3ebe0'; ctx.font = `800 120px ${sans}`; ctx.fillText(data.reference, w / 2, 860, w - 280)

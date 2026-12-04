@@ -26,7 +26,7 @@ export function StoryResult({ phase, won, kills, seconds, saved, error, nextPhas
     try {
       const blob = await renderFragmentCard({ reference: phase.reference, theme: phase.theme, phaseName: `${phase.name} · Ato ${romans[phase.act - 1]}`, label: `Ato ${romans[phase.act - 1]} · Fase ${phase.index} concluída`, host: location.host })
       const file = new File([blob], 'fragmento-logos.png', { type: 'image/png' })
-      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `Fragmento ${phase.reference} no CORAM // LOGOS` }); setNote('') }
+      if (typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], text: `Fragmento ${phase.reference} no CORAM // PHAROS` }); setNote('') }
       else { const link = document.createElement('a'); link.href = URL.createObjectURL(blob); link.download = 'fragmento-logos.png'; link.click(); setNote('Imagem salva. Compartilhe nos Stories.') }
     } catch (e) { setNote(e instanceof Error && e.name !== 'AbortError' ? e.message : '') }
   }
@@ -40,7 +40,7 @@ export function StoryResult({ phase, won, kills, seconds, saved, error, nextPhas
         <strong>{phase.reference}</strong>
         <p>{phase.theme}</p>
         <span className="lg-fragment-read"><BibleReference reference={phase.reference} /></span>
-        <footer>CORAM // MINHA JORNADA<br />LOGOS-{String(phase.id).padStart(2, '0')}</footer>
+        <footer>CORAM // MINHA JORNADA<br />PHAROS-{String(phase.id).padStart(2, '0')}</footer>
       </article>}
       <dl className="lg-story-stats">
         <div><dt>Resumo da partida</dt><dd>{phase.name}</dd></div>

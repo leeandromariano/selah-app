@@ -13,25 +13,25 @@ describe('Bereia', () => {
     expect(screen.getByRole('link', { name: /Versículo Oculto/ })).toHaveAttribute('href', '#bereia/versiculo')
     expect(screen.getByRole('link', { name: /Linha do Tempo/ })).toHaveAttribute('href', '#bereia/linha-do-tempo')
   })
-  it('destaca o CORAM // LOGOS no topo, antes dos outros jogos (aberto para o OWNER)', () => {
+  it('destaca o CORAM // PHAROS no topo, antes dos outros jogos (aberto para o OWNER)', () => {
     render(<BereiaHub logosOpen />)
-    const hero = screen.getByRole('link', { name: /CORAM \/\/ LOGOS/ })
+    const hero = screen.getByRole('link', { name: /CORAM \/\/ PHAROS/ })
     expect(hero).toHaveAttribute('href', '#bereia/logos')
     expect(hero.compareDocumentPosition(screen.getByRole('link', { name: /Quiz bíblico/ })) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy()
   })
-  it('para quem não é OWNER o CORAM // LOGOS aparece como em breve, sem link para o jogo', () => {
+  it('para quem não é OWNER o CORAM // PHAROS aparece como em breve, sem link para o jogo', () => {
     render(<BereiaHub />)
-    expect(screen.queryByRole('link', { name: /LOGOS/ })).toBeNull()
-    expect(screen.getByRole('group', { name: /LOGOS, em breve/ })).toHaveTextContent('Em breve')
+    expect(screen.queryByRole('link', { name: /PHAROS/ })).toBeNull()
+    expect(screen.getByRole('group', { name: /PHAROS, em breve/ })).toHaveTextContent('Em breve')
     expect(document.querySelector('a[href="#bereia/logos"]')).toBeNull()
   })
-  it('o Begod abre para o OWNER e aparece como em breve para os demais', () => {
-    const { unmount } = render(<BereiaHub logosOpen />)
-    expect(screen.getByRole('link', { name: /Begod/ })).toHaveAttribute('href', '#bereia/begod')
-    unmount()
-    render(<BereiaHub />)
-    expect(screen.queryByRole('link', { name: /Begod/ })).toBeNull()
-    expect(screen.getByRole('group', { name: /Begod, em breve/ })).toHaveTextContent('Em breve')
-    expect(document.querySelector('a[href="#bereia/begod"]')).toBeNull()
+  it('o Begod está aberto para todos, sem aviso de teste', () => {
+    for (const logosOpen of [false, true]) {
+      const { unmount } = render(<BereiaHub logosOpen={logosOpen} />)
+      const begod = screen.getByRole('link', { name: /Begod/ })
+      expect(begod).toHaveAttribute('href', '#bereia/begod')
+      expect(begod).not.toHaveTextContent(/owner|em teste|em breve/i)
+      unmount()
+    }
   })
 })

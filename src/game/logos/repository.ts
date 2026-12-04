@@ -41,7 +41,7 @@ export function createLogosRepository(client: Rpc) {
     return data as unknown
   }
   return {
-    async lobby(): Promise<LogosState> { return parseState(await call('logos_lobby', {}, 'Não foi possível abrir o LOGOS agora. Verifique a conexão e tente de novo.')) },
+    async lobby(): Promise<LogosState> { return parseState(await call('logos_lobby', {}, 'Não foi possível abrir o PHAROS agora. Verifique a conexão e tente de novo.')) },
     async upgrade(piece: PieceId): Promise<LogosState> {
       if (!pieceIds.includes(piece)) throw Error('Peça de armadura inválida.')
       return parseState(await call('logos_armadura_upgrade', { p_piece: piece }, 'Não foi possível aprimorar a peça agora. Tente de novo.'))

@@ -21,7 +21,7 @@ function fakeRepo(initial: LogosState = state(), fragments: Fragment[] = []) {
 beforeEach(() => { vi.spyOn(HTMLCanvasElement.prototype, 'getContext').mockReturnValue(null) })
 afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals() })
 
-describe('CORAM // LOGOS: lobby', () => {
+describe('CORAM // PHAROS: lobby', () => {
   it('mostra Centelhas, nível, os dois modos e as seções', async () => {
     const { repo } = fakeRepo()
     render(<LogosPage repo={repo} />)
@@ -37,13 +37,13 @@ describe('CORAM // LOGOS: lobby', () => {
     expect(screen.getByRole('link', { name: /Voltar ao Bereia/ })).toHaveAttribute('href', '#bereia')
   })
   it('falha ao abrir mostra a mensagem do servidor', async () => {
-    const repo = { lobby: vi.fn(async () => { throw Error('Não foi possível abrir o LOGOS agora.') }) } as unknown as LogosRepository
+    const repo = { lobby: vi.fn(async () => { throw Error('Não foi possível abrir o PHAROS agora.') }) } as unknown as LogosRepository
     render(<LogosPage repo={repo} />)
-    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível abrir o LOGOS agora.')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Não foi possível abrir o PHAROS agora.')
   })
 })
 
-describe('CORAM // LOGOS: renders 3D com reserva', () => {
+describe('CORAM // PHAROS: renders 3D com reserva', () => {
   it('usa o render do Portador e, se o arquivo faltar, volta ao desenho em SVG', async () => {
     const { repo } = fakeRepo()
     const { container } = render(<LogosPage repo={repo} />)
@@ -77,7 +77,7 @@ describe('CORAM // LOGOS: renders 3D com reserva', () => {
   })
 })
 
-describe('CORAM // LOGOS: Armadura & Arsenal', () => {
+describe('CORAM // PHAROS: Armadura & Arsenal', () => {
   it('aprimora a peça escolhida gastando Centelhas', async () => {
     const { repo, upgrade } = fakeRepo()
     const user = userEvent.setup()
@@ -122,7 +122,7 @@ describe('CORAM // LOGOS: Armadura & Arsenal', () => {
   })
 })
 
-describe('CORAM // LOGOS: partida', () => {
+describe('CORAM // PHAROS: partida', () => {
   it('entra na arena com o HUD e as quatro habilidades; desistir salva o resultado e mostra a recompensa', async () => {
     const { repo, finishRun } = fakeRepo()
     const user = userEvent.setup()
@@ -176,7 +176,7 @@ describe('CORAM // LOGOS: partida', () => {
   })
 })
 
-describe('CORAM // LOGOS: repositório', () => {
+describe('CORAM // PHAROS: repositório', () => {
   const rpc = (data: unknown, error: { message: string } | null = null) => ({ rpc: vi.fn(() => ({ abortSignal: () => Promise.resolve({ data, error }) })) })
   const full = { sparks: 10, xp: 5, level: 1, vigilia_best_wave: 0, vigilia_runs: 0, farol_runs: 0, farol_wins: 0, kills_total: 0, armadura: emptyArmadura() }
   it('abre o lobby e valida a resposta', async () => {
