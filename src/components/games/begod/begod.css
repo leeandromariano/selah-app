@@ -1,0 +1,66 @@
+/* Begod: A Jornada da Estrela de Belém. Dark editorial do CORAM: obsidian, vidro fosco escuro e brasa. */
+.begod { --bg: #0d0e11; --glass: rgba(22, 24, 29, .78); --line: rgba(244, 241, 234, .12); --ink: #f4f1ea; --ember: #ff5500; --muted: #a9a59b; display: grid; gap: 8px; color: var(--ink); }
+.begod-stage { position: relative; height: clamp(440px, 74vh, 760px); border-radius: 22px; overflow: hidden; border: 1px solid var(--line); background: var(--bg); box-shadow: 0 24px 60px -30px rgba(255, 85, 0, .35); touch-action: none; user-select: none; -webkit-user-select: none; }
+.begod-canvas { position: absolute; inset: 0; width: 100%; height: 100%; display: block; cursor: crosshair; }
+
+.begod-hud { position: absolute; top: 12px; left: 12px; right: 12px; display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; pointer-events: none; }
+.begod-hud > * { pointer-events: auto; }
+.begod-pill, .begod-relicpanel { background: rgba(22, 24, 29, .5); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--line); box-shadow: 0 8px 30px rgba(0, 0, 0, .35); }
+.begod-pill { display: flex; align-items: center; gap: 10px; padding: 8px 16px; border-radius: 999px; min-width: 0; }
+.begod-back { color: var(--ink); text-decoration: none; font-size: 15px; opacity: .8; }
+.begod-title { font-size: 14px; letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.begod-time { font: 600 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace; color: var(--muted); }
+.begod-relicpanel { display: grid; gap: 8px; padding: 10px 12px; border-radius: 18px; }
+.begod-relicpanel > span { font-size: 12px; letter-spacing: .03em; color: var(--ink); opacity: .9; }
+.begod-relics { list-style: none; display: flex; gap: 6px; margin: 0; padding: 0; }
+.begod-relics li { width: 32px; height: 32px; display: grid; place-items: center; border-radius: 10px; border: 1px solid var(--line); color: var(--muted); font-size: 15px; background: rgba(255, 255, 255, .03); }
+.begod-relics li.on { color: #fff; border-color: rgba(255, 85, 0, .8); background: radial-gradient(circle at 50% 60%, rgba(255, 85, 0, .55), rgba(255, 85, 0, .12)); box-shadow: 0 0 14px rgba(255, 85, 0, .45); }
+.begod-audio { position: absolute; right: 14px; bottom: 14px; z-index: 2; display: grid; justify-items: center; gap: 2px; border: 0; background: none; color: var(--ember); cursor: pointer; font-size: 18px; text-shadow: 0 0 12px rgba(0, 0, 0, .8); }
+.begod-audio small { font-size: 11px; color: var(--ink); opacity: .75; }
+.begod-audio:hover small, .begod-audio:focus-visible small { opacity: 1; }
+.begod-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.begod-prompt { position: absolute; left: 0; top: 0; z-index: 3; display: inline-flex; gap: 6px; align-items: center; padding: 9px 14px; border-radius: 999px; border: 1px solid rgba(255, 85, 0, .7); background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); color: var(--ink); font: 700 13px/1 inherit; cursor: pointer; white-space: nowrap; box-shadow: 0 0 22px rgba(255, 85, 0, .35); animation: begod-float 1.6s ease-in-out infinite; }
+.begod-prompt kbd, .begod-help kbd { font: 700 11px/1 ui-monospace, monospace; padding: 3px 6px; border-radius: 6px; border: 1px solid var(--line); background: rgba(255, 255, 255, .06); }
+.begod-prompt span { color: var(--muted); font-weight: 500; }
+@keyframes begod-float { 0%, 100% { margin-top: 0; } 50% { margin-top: -6px; } }
+.begod-help { position: absolute; left: 14px; bottom: 12px; margin: 0; font-size: 12px; color: var(--muted); padding: 6px 10px; border-radius: 10px; background: rgba(13, 14, 17, .6); pointer-events: none;  transition: opacity .8s; }
+.begod-help.gone { opacity: 0; }
+
+.begod-stick { position: absolute; left: 18px; bottom: 18px; width: 112px; height: 112px; border-radius: 50%; display: none; place-items: center; background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--line); touch-action: none; z-index: 2; }
+.begod-stick span { width: 46px; height: 46px; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ff8a3d, #ff5500 70%); box-shadow: 0 0 18px rgba(255, 85, 0, .5); }
+@media (pointer: coarse), (max-width: 760px) { .begod-stick { display: grid; } .begod-help { display: none; } .begod-relicpanel > span { display: none; } .begod-audio { bottom: 22px; } .begod-stage { height: clamp(420px, 78vh, 700px); } }
+
+.begod-modal { position: absolute; inset: 0; z-index: 5; display: grid; place-items: center; padding: 16px; background: rgba(13, 14, 17, .6); backdrop-filter: blur(4px); -webkit-backdrop-filter: blur(4px); overflow: auto; }
+.begod-card { width: min(560px, 100%); display: grid; gap: 12px; padding: clamp(18px, 3vw, 28px); border-radius: 22px; background: #16181d; background: var(--glass); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); border: 1px solid var(--line); box-shadow: 0 30px 80px rgba(0, 0, 0, .6), 0 0 60px -20px rgba(255, 85, 0, .5); }
+.begod-eyebrow { font: 700 11px/1.3 inherit; letter-spacing: .12em; color: var(--ember); }
+.begod-card h2 { margin: 0; font-size: clamp(22px, 4vw, 30px); letter-spacing: -.01em; }
+.begod-riddle { margin: 0; line-height: 1.6; color: var(--ink); font-size: 15px; }
+.begod-options { display: grid; gap: 8px; }
+.begod-option { text-align: left; padding: 12px 14px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .04); color: var(--ink); font: 600 14px/1.4 inherit; cursor: pointer; transition: border-color .15s, background .15s; }
+.begod-option:hover:not(:disabled), .begod-option:focus-visible { border-color: var(--ember); background: rgba(255, 85, 0, .1); outline: none; }
+.begod-option:disabled { opacity: .4; text-decoration: line-through; cursor: not-allowed; }
+.begod-wrong { margin: 0; color: #ffb48a; font-size: 13px; animation: begod-shake .35s; }
+@keyframes begod-shake { 20% { transform: translateX(-5px); } 40% { transform: translateX(5px); } 60% { transform: translateX(-3px); } 80% { transform: translateX(3px); } }
+.begod-link { justify-self: start; background: none; border: 0; color: var(--ink); text-decoration: underline; text-underline-offset: 3px; font: 600 13px/1.4 inherit; cursor: pointer; padding: 4px 0; opacity: .85; }
+.begod-link:hover, .begod-link:focus-visible { color: var(--ember); opacity: 1; }
+.begod-close { opacity: .6; }
+.begod-hint { margin: 0; padding: 10px 12px; border-radius: 12px; background: rgba(255, 85, 0, .08); border: 1px solid rgba(255, 85, 0, .3); font-size: 13px; line-height: 1.5; }
+.begod-reward { margin: 0; color: #ffd8b0; } .begod-reward small { color: var(--muted); }
+.begod-next { justify-self: start; padding: 12px 18px; border-radius: 14px; border: 1px solid #ff9a52; background: linear-gradient(180deg, #ff8a3d, #d3541a); color: #fff; font: 800 14px/1 inherit; cursor: pointer; }
+.begod-next:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+.begod-final { text-align: left; }
+.begod-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.begod-stats div { display: grid; gap: 2px; padding: 12px; border-radius: 14px; border: 1px solid var(--line); background: rgba(255, 255, 255, .03); }
+.begod-stats strong { font-size: clamp(26px, 5vw, 36px); letter-spacing: -.02em; color: #ffd8b0; } .begod-stats span { font-size: 12px; color: var(--muted); }
+.begod-relic-list { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; font-size: 14px; color: #ffd8b0; }
+.begod-actions { display: flex; flex-wrap: wrap; gap: 14px; align-items: center; }
+.begod-note { margin: 0; min-height: 1.2em; font-size: 13px; color: var(--muted); }
+@media (prefers-reduced-motion: reduce) { .begod-prompt { animation: none; } .begod-wrong { animation: none; } }
+
+.begod-badge { display: flex; align-items: center; gap: 14px; margin: 14px 0 4px; padding: 10px 14px; border: 1px solid rgba(255, 85, 0, .4); border-radius: 14px; background: rgba(255, 255, 255, .04); text-align: left; }
+.begod-badge div { display: grid; gap: 2px; }
+.begod-badge strong { color: #F4F1EA; }
+.begod-badge span { font-size: .82rem; color: rgba(244, 241, 234, .7); }
+.begod-badge img { flex: none; width: clamp(80px, 24vw, 112px); }
+.begod-badge .special-badge.is-earned { filter: drop-shadow(0 0 10px rgba(255, 85, 0, .5)); }

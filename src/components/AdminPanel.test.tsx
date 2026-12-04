@@ -5,6 +5,10 @@ import App from '../App'
 import { supabase } from '../lib/supabase'
 import { adminBoundary, editorialFixture } from '../test/adminBoundary'
 import { dateTimeInput } from '../admin/repository'
+import { openMenu } from '../test/menu'
+
+vi.mock('./BiblePassagePicker', () => ({ BiblePassagePicker: ({ onSelect }: { onSelect: (value: unknown) => void }) => <button type="button" onClick={() => onSelect({ translation: 'nvt', book: 'genesis', chapter: 1, verse: 1, endVerse: 1, reference: 'Gênesis 1:1' })}>Usar passagem fictícia</button> }))
+vi.mock('../bible/editorialFeature', () => ({ bibleEditorialEnabled: true }))
 
 function openAdmin() {
   location.hash = 'admin'
@@ -12,9 +16,46 @@ function openAdmin() {
   return render(<App />)
 }
 async function fill(user: ReturnType<typeof userEvent.setup>) {
-  for (const [label, value] of [['Autor (crédito público)', 'Autor Convidado'], ['Título', 'Novo Texto Fictício'], ['Referência bíblica', 'Ref fictícia'], ['Texto bíblico', 'Texto fictício'], ['Reflexão', 'Reflexão fictícia'], ['Para refletir', 'Pergunta fictícia?']]) await user.type(screen.getByLabelText(label), value)
+  for (const [label, value] of [['Autor (crédito público)', 'Autor Convidado'], ['Título', 'Novo Texto Fictício'], ['Frase central para compartilhar', 'Uma pausa também é um passo.'], ['Reflexão', 'Reflexão fictícia'], ['Para refletir', 'Pergunta fictícia?'], ['Coram Deo na Prática', 'Faça uma pausa.'], ['Oração', 'Ore por paz.']]) await user.type(screen.getByLabelText(label), value)
+  await user.click(screen.getByRole('button', { name: 'Selecionar passagem' }))
+  await user.click(screen.getByRole('button', { name: 'Usar passagem fictícia' }))
 }
 describe('painel administrativo real', () => {
+  it('sair da aba e voltar não apaga o devocional que está sendo preenchido', async () => {
+    adminBoundary()
+    const user = userEvent.setup()
+    openAdmin()
+    await user.click(await screen.findByRole('button', { name: '+ Novo devocional' }))
+    await user.type(screen.getByLabelText('Título'), 'Texto pela metade')
+    const field = screen.getByLabelText('Título')
+    const session = { user: { id: editorialFixture.author_id } } as never
+    // volta à aba: o Supabase reemite a sessão; o formulário continua montado, sem tela de verificação
+    for (const type of ['SIGNED_IN', 'TOKEN_REFRESHED'] as const) {
+      act(() => { vi.mocked(supabase.auth.onAuthStateChange).mock.calls.at(-1)![0](type, session) })
+      expect(screen.queryByText('Verificando acesso administrativo…')).not.toBeInTheDocument()
+      expect(screen.getByLabelText('Título')).toBe(field)
+    }
+    // rede ainda voltando: a falha passageira na conferência também não fecha o formulário
+    vi.mocked(supabase.rpc).mockResolvedValueOnce({ data: null, error: { message: 'Failed to fetch' } } as never)
+    await act(async () => { vi.mocked(supabase.auth.onAuthStateChange).mock.calls.at(-1)![0]('TOKEN_REFRESHED', session) })
+    expect(screen.getByLabelText('Título')).toHaveValue('Texto pela metade')
+  })
+  it('se a página recarregar, o rascunho volta; cancelar descarta', async () => {
+    adminBoundary()
+    const user = userEvent.setup()
+    const first = openAdmin()
+    await user.click(await screen.findByRole('button', { name: '+ Novo devocional' }))
+    await user.type(screen.getByLabelText('Título'), 'Sobrevive à recarga')
+    first.unmount()
+    const second = openAdmin()
+    expect(await screen.findByLabelText('Título')).toHaveValue('Sobrevive à recarga')
+    expect(screen.getByRole('note')).toHaveTextContent('Recuperamos')
+    await user.click(screen.getByRole('button', { name: 'Cancelar' }))
+    second.unmount()
+    openAdmin()
+    await screen.findByRole('button', { name: '+ Novo devocional' })
+    expect(screen.queryByLabelText('Título')).not.toBeInTheDocument()
+  })
   it('preserva comunidade após foco e renovação de sessão e remontagem', async () => {
     adminBoundary()
     const fallbackRpc = vi.mocked(supabase.rpc).getMockImplementation()!
@@ -43,6 +84,7 @@ describe('painel administrativo real', () => {
     openAdmin()
     await screen.findByText(editorialFixture.title)
     expect(screen.queryByRole('button', { name: 'Comunidade e ofensivas' })).not.toBeInTheDocument()
+    await openMenu()
     expect(screen.queryByRole('link', { name: 'Painel OWNER' })).not.toBeInTheDocument()
   })
   it('exibe verificação de acesso durante autorização pendente, sem falso acesso negado', async () => {
@@ -55,11 +97,13 @@ describe('painel administrativo real', () => {
     expect(supabase.from).not.toHaveBeenCalled()
     await act(async () => { finish({ data: [], error: null }) })
     expect(await screen.findByText(editorialFixture.title)).toBeVisible()
+    await openMenu()
     expect(screen.getByRole('link', { name: 'Painel administrativo' })).toBeVisible()
   })
   it('nega leitor antes de consultar conteúdo administrativo', async () => {
     openAdmin()
     expect(await screen.findByRole('alert')).toHaveTextContent('Acesso restrito')
+    await openMenu()
     expect(screen.queryByRole('link', { name: 'Painel administrativo' })).not.toBeInTheDocument()
     expect(supabase.from).not.toHaveBeenCalled()
   })
@@ -83,6 +127,16 @@ describe('painel administrativo real', () => {
     expect(screen.queryByText('Visualizações')).not.toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Remover' })).not.toBeInTheDocument()
   })
+  it('filtra a lista por título, sem acento e sem diferenciar maiúsculas, e conta os encontrados', async () => {
+    adminBoundary([editorialFixture, { ...editorialFixture, id: 'scheduled', title: 'Agendado Fictício', status: 'scheduled', publish_at: '2099-01-01T12:00:00Z' }])
+    openAdmin()
+    expect(await screen.findByText('Agendado Fictício')).toBeVisible()
+    expect(screen.getByText('2 devocionais encontrados')).toBeVisible()
+    fireEvent.change(screen.getByRole('searchbox', { name: 'Filtrar por título' }), { target: { value: 'AGENDADO ficticio' } })
+    expect(screen.getByText('1 devocional encontrado')).toBeVisible()
+    expect(screen.queryByText(editorialFixture.title)).not.toBeInTheDocument()
+    expect(screen.getByText('Agendado Fictício')).toBeVisible()
+  })
   it('valida formulário vazio e cria rascunho com autoria da sessão', async () => {
     const table = adminBoundary([])
     const user = userEvent.setup()
@@ -94,7 +148,7 @@ describe('painel administrativo real', () => {
     await fill(user)
     await user.click(screen.getByRole('button', { name: 'Salvar devocional' }))
     expect(await screen.findByRole('status')).toHaveTextContent('Rascunho salvo')
-    expect(table.insert).toHaveBeenCalledWith({ author_name: 'Autor Convidado', title: 'Novo Texto Fictício', bible_reference: 'Ref fictícia', bible_text: 'Texto fictício', content: 'Reflexão fictícia', reflection_question: 'Pergunta fictícia?', status: 'draft', publish_at: null, author_id: editorialFixture.author_id })
+    expect(table.insert).toHaveBeenCalledWith({ author_name: 'Autor Convidado', title: 'Novo Texto Fictício', share_phrase: 'Uma pausa também é um passo.', bible_reference: 'Gênesis 1:1', bible_text: null, bible_selection: { translation: 'nvt', book: 'genesis', chapter: 1, verse: 1, endVerse: 1 }, content: 'Reflexão fictícia', reflection_question: 'Pergunta fictícia?', practical_challenge: 'Faça uma pausa.', prayer_prompt: 'Ore por paz.', status: 'draft', publish_at: null, author_id: editorialFixture.author_id })
   })
   it('agenda data futura e informa que ainda exige publicação explícita', async () => {
     const table = adminBoundary()
@@ -128,7 +182,8 @@ describe('painel administrativo real', () => {
     const user = userEvent.setup()
     openAdmin()
     await user.click(await screen.findByRole('button', { name: 'Editar' }))
-    expect(screen.getAllByRole('textbox')).toHaveLength(6)
+    expect(screen.getByText(/Passagem: Referência fictícia/)).toBeVisible()
+    expect(screen.getByRole('button', { name: 'Selecionar passagem' })).toBeVisible()
     await user.click(screen.getByRole('button', { name: 'Publicar agora' }))
     expect(await screen.findByRole('status')).toHaveTextContent('publicado e salvo')
     const payload = table.update.mock.calls[0][0]
