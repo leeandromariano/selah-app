@@ -1,0 +1,30 @@
+/* Especial de Natal: destaque quente (brasa e ouro) na página inicial e em Planos de leitura */
+.xmas-plan { display: grid; gap: 16px; min-width: 0; padding: clamp(18px, 3vw, 32px); border: 1px solid #e9b95f80; border-radius: 26px;
+  background: radial-gradient(circle at 88% 0%, #e9b95f33, transparent 46%), linear-gradient(150deg, var(--hero-glow), transparent 60%), var(--surface);
+  box-shadow: 0 18px 48px -24px #ff550066; }
+.xmas-head { display: grid; grid-template-columns: minmax(0, 1fr) clamp(84px, 22%, 180px); gap: 14px; align-items: center; }
+.xmas-badge { display: inline-flex; gap: 6px; padding: 6px 12px; border: 1px solid #e9b95f99; border-radius: 999px; background: #e9b95f1f; color: var(--text); font: 700 11px/1.3 'Plus Jakarta Sans', Inter, sans-serif; }
+.xmas-head h2 { margin: 12px 0 8px; font: 800 clamp(28px, 5vw, 46px)/1.08 'Plus Jakarta Sans', Inter, sans-serif; letter-spacing: -.035em; }
+.xmas-head h2 em { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; color: var(--accent); }
+.xmas-head p, .xmas-invite p, .xmas-status { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.55; }
+.xmas-art { position: relative; display: block; aspect-ratio: 1; }
+.xmas-art img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 28px var(--hero-glow)); }
+.xmas-art i { position: absolute; top: -6%; right: 8%; font-style: normal; font-size: clamp(24px, 4vw, 40px); color: #e9b95f; text-shadow: 0 0 18px #e9b95fcc; }
+.xmas-invite { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.xmas-days { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.xmas-days button { display: grid; place-items: center; gap: 2px; width: 100%; min-height: 54px; padding: 6px 2px; border: 1px solid var(--glass-border, var(--border)); border-radius: 14px; background: var(--surface-soft); color: var(--text); cursor: pointer; }
+.xmas-days button b { font: 800 16px/1 'Plus Jakarta Sans', Inter, sans-serif; }
+.xmas-days button span { font-size: 11px; line-height: 1; }
+.xmas-days button.open { border-color: #e9b95f; }
+.xmas-days button.read { border-color: var(--brand-ember); background: var(--accent-bg); }
+.xmas-days button.locked { opacity: .45; cursor: default; }
+.xmas-days button[aria-pressed=true] { outline: 2px solid var(--brand-ember); outline-offset: 2px; }
+.xmas-today { display: grid; gap: 8px; padding: 18px; border: 1px solid var(--glass-border, var(--border)); border-radius: 18px; background: var(--surface-soft); }
+.xmas-today .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; }
+.xmas-today h3 { margin: 0; font: 800 clamp(19px, 2.4vw, 24px)/1.25 'Plus Jakarta Sans', Inter, sans-serif; letter-spacing: -.02em; }
+.xmas-verse figure { margin: 8px 0 14px; padding: 4px 0 4px 16px; border-left: 3px solid #e9b95f; }
+.xmas-verse blockquote { margin: 0; font-family: 'Instrument Serif', Georgia, serif; font-size: clamp(20px, 2.6vw, 25px); line-height: 1.35; }
+.xmas-verse figcaption { margin-top: 8px; font-weight: 700; font-size: 14px; }
+.xmas-verse figcaption small { display: block; margin-top: 4px; color: var(--text-muted); font-weight: 400; font-size: 11px; line-height: 1.5; }
+.xmas-leave { justify-self: start; }
+@media (max-width: 650px) { .xmas-days { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .xmas-today { padding: 14px; } }

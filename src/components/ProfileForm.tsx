@@ -5,6 +5,7 @@ import { supabase } from '../lib/supabase'
 import { ageRanges, createProfileRepository, profileFields, profileMessage } from '../profiles/profile'
 import type { Profile, ProfileFields } from '../profiles/profile'
 import { Heading } from './UI'
+import { CHRISTMAS_THEME_ENABLED } from '../config/seasonalTheme'
 import { AccountPrivacy } from './AccountPrivacy'
 import { UsernameField } from './UsernameField'
 import { FeedbackContact } from './FeedbackContact'
@@ -60,7 +61,7 @@ function ReaderProfile({ userId, metadata }: { userId: string; metadata: Record<
   }
   function change(key: keyof ProfileFields, value: string) { setFields(previous => ({ ...previous, [key]: value })); setMessage(''); setError('') }
   if (loading) return <p role="status">Carregando seu perfil…</p>
-  return <><Heading eyebrow="SEU ESPAÇO NO SELAH" title="Meu perfil" description="Cuide dos seus dados pessoais." /><section className="auth-card">
+  return <>{CHRISTMAS_THEME_ENABLED && <img className="profile-mascot" src="/natal/v2/mascote-perfil.webp" alt="" width="120" height="120" decoding="async" />}<Heading eyebrow="SEU ESPAÇO NO CORAM" title="Meu perfil" description="Cuide dos seus dados pessoais." /><section className="auth-card">
     {error && <div className="info" role="alert">{error}</div>}
     {!ready ? <button className="button secondary" onClick={() => { setLoading(true); setAttempt(value => value + 1) }}>Tentar novamente</button> : <>
       {!profile && <div className="info">Seu perfil ainda não foi criado. Confira seus dados e salve para concluir.</div>}
