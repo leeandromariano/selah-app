@@ -10,8 +10,8 @@ export function releasedDays(now: number): number {
   if (now < unlockAt(1)) return 0
   return Math.min(christmasDays, Math.floor((now - unlockAt(1)) / 86400000) + 1)
 }
-// O destaque na página inicial vale até o fim de 2026.
-export const christmasSeason = (now: number) => now < Date.UTC(2027, 0, 1, 3)
+// O destaque na página inicial vale até o dia do Natal; depois o plano só aparece para quem participou.
+export const christmasSeason = (now: number) => now < Date.UTC(2026, 11, 26, 3)
 export const unlockLabel = (day: number) => `${day === 1 ? '1º' : day} de dezembro, às 8h`
 
 // Tema e versículo destaque de cada capítulo de Lucas. Só a referência fica no app: o texto vem da API da Bíblia.

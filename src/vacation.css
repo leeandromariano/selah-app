@@ -1,0 +1,25 @@
+/* Plano de férias (Provérbios): destaque na identidade padrão do Coram */
+.vac-plan { display: grid; gap: 16px; min-width: 0; padding: clamp(18px, 3vw, 32px); border: 1px solid var(--brand-ember); border-radius: 26px;
+  background: radial-gradient(circle at 88% 0%, var(--brand-ember), transparent 46%), linear-gradient(150deg, var(--hero-glow), transparent 60%), var(--surface);
+  box-shadow: 0 14px 40px var(--hero-glow); }
+.vac-head { display: grid; grid-template-columns: minmax(0, 1fr) clamp(84px, 22%, 180px); gap: 14px; align-items: center; }
+.vac-badge { display: inline-flex; gap: 6px; padding: 6px 12px; border: 1px solid var(--brand-ember); border-radius: 999px; background: var(--brand-ember); color: var(--text); font: 700 11px/1.3 'Plus Jakarta Sans', Inter, sans-serif; }
+.vac-head h2 { margin: 12px 0 8px; font: 800 clamp(28px, 5vw, 46px)/1.08 'Plus Jakarta Sans', Inter, sans-serif; letter-spacing: -.035em; }
+.vac-head h2 em { font-family: 'Instrument Serif', Georgia, serif; font-weight: 400; color: var(--accent); }
+.vac-head p, .vac-invite p, .vac-status { margin: 0; color: var(--text-muted); font-size: 14px; line-height: 1.55; }
+.vac-art { position: relative; display: block; aspect-ratio: 1; }
+.vac-art img { display: block; width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 10px 28px var(--hero-glow)); }
+.vac-invite { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
+.vac-days { display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 8px; margin: 0; padding: 0; list-style: none; }
+.vac-days button { display: grid; place-items: center; gap: 2px; width: 100%; min-height: 54px; padding: 6px 2px; border: 1px solid var(--glass-border, var(--border)); border-radius: 14px; background: var(--surface-soft); color: var(--text); cursor: pointer; }
+.vac-days button b { font: 800 16px/1 'Plus Jakarta Sans', Inter, sans-serif; }
+.vac-days button span { font-size: 11px; line-height: 1; }
+.vac-days button.open { border-color: var(--brand-ember); }
+.vac-days button.read { border-color: var(--brand-ember); background: var(--accent-bg); }
+.vac-days button.locked { opacity: .45; cursor: default; }
+.vac-days button[aria-pressed=true] { outline: 2px solid var(--brand-ember); outline-offset: 2px; }
+.vac-today { display: grid; gap: 8px; padding: 18px; border: 1px solid var(--glass-border, var(--border)); border-radius: 18px; background: var(--surface-soft); }
+.vac-today .eyebrow { color: var(--accent); font-size: 11px; font-weight: 700; }
+.vac-today h3 { margin: 0; font: 800 clamp(19px, 2.4vw, 24px)/1.25 'Plus Jakarta Sans', Inter, sans-serif; letter-spacing: -.02em; }
+.vac-leave { justify-self: start; }
+@media (max-width: 650px) { .vac-days { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; } .vac-today { padding: 14px; } }

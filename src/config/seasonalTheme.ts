@@ -1,7 +1,7 @@
 // Decoração de Natal. DEPOIS DO NATAL: mude CHRISTMAS_THEME_ENABLED para false e publique.
 // A identidade original continua intacta: as artes de /public/home e os estilos padrão não foram alterados; o tema só
 // troca as imagens (pasta /public/natal) e soma estilos de src/seasonal. O Especial de Lucas não depende desta opção.
-export const CHRISTMAS_THEME_ENABLED: boolean = true
+export const CHRISTMAS_THEME_ENABLED: boolean = false
 // Neve caindo, somente na tela inicial. Quem pede "menos movimento" no aparelho nunca vê a neve.
 export const SNOWFALL_ON_HOME: boolean = true
 

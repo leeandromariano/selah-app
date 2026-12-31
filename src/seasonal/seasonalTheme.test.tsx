@@ -5,6 +5,9 @@ import { seasonArt, seasonScreen, showSnowfall } from '../config/seasonalTheme'
 import { SnowfallOverlay } from './SnowfallOverlay'
 import { SnowToggle } from './SnowToggle'
 
+// o tema fica desligado fora do Natal; aqui ele é ligado para continuar testando a neve e o botão
+vi.mock('../config/seasonalTheme', async importOriginal => ({ ...await importOriginal<typeof import('../config/seasonalTheme')>(), CHRISTMAS_THEME_ENABLED: true }))
+
 const motion = (reduced: boolean) => vi.stubGlobal('matchMedia', () => ({ matches: reduced, addEventListener: () => {}, removeEventListener: () => {} }))
 afterEach(() => vi.unstubAllGlobals())
 

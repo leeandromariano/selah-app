@@ -1,23 +1,12 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import type { BibleProvider } from '../bible/provider'
 import { christmasDays, christmasPlanId, christmasVerses, releasedDays, unlockLabel } from '../reading/christmas'
 import { chapterHref, dayChapters, progressPercent } from '../reading/plans'
 import type { useReadingPlans } from '../reading/useReadingPlans'
+import { useClock } from '../reading/useClock'
 import { ChristmasVerseShare } from './ChristmasVerseShare'
 import '../christmas.css'
 import { seasonArt } from '../config/seasonalTheme'
-
-// Hora atual, conferida a cada 30s e ao voltar para a tela: o capítulo das 8h aparece sem precisar recarregar.
-function useClock(now: () => number) {
-  const [time, setTime] = useState(now)
-  useEffect(() => {
-    const tick = () => setTime(now())
-    const timer = window.setInterval(tick, 30000)
-    window.addEventListener('focus', tick); document.addEventListener('visibilitychange', tick)
-    return () => { window.clearInterval(timer); window.removeEventListener('focus', tick); document.removeEventListener('visibilitychange', tick) }
-  }, [now])
-  return time
-}
 
 // Destaque do Especial de Natal: calendário de 24 dias (Lucas 1 a 24).
 export function ChristmasPlan({ state, now = Date.now, source, canLeave = false }: { state: ReturnType<typeof useReadingPlans>; now?: () => number; source?: BibleProvider; canLeave?: boolean }) {

@@ -7,6 +7,8 @@ import { todayInBrazil, useReadingPlans } from '../reading/useReadingPlans'
 import type { PlansRepository } from '../reading/useReadingPlans'
 import { christmasSeason } from '../reading/christmas'
 import { ChristmasPlan } from './ChristmasPlan'
+import { proverbsSeason } from '../reading/proverbs'
+import { ProverbsPlan } from './ProverbsPlan'
 import type { BibleProvider } from '../bible/provider'
 
 type Plans = ReturnType<typeof useReadingPlans>
@@ -52,20 +54,22 @@ export function PlanCard({ plan, enrollment, state, featured = false }: { plan: 
 }
 
 // Bloco da Home: o plano de 1 ano em destaque e o do Novo Testamento ao lado. Se não carregar, some sem atrapalhar a Home.
-// `between` é o que aparece entre o destaque de Natal e os demais planos (na Home, o devocional do dia).
+// `between` é o que aparece entre o destaque da temporada e os demais planos (na Home, o devocional do dia).
 // Não depende do carregamento dos planos: continua na tela mesmo que os planos demorem ou falhem.
 export function HomeReadingPlans({ repo, now = Date.now, source, between }: { repo?: PlansRepository; now?: () => number; source?: BibleProvider; between?: ReactNode }) {
   const state = useReadingPlans(repo)
-  // na temporada de Natal o destaque é o especial; o devocional do dia vem logo abaixo e depois os outros planos
-  const season = christmasSeason(now())
+  // na temporada o destaque é o plano especial; o devocional do dia vem logo abaixo e depois os outros planos
+  const christmas = christmasSeason(now()), proverbs = !christmas && proverbsSeason(now())
+  const season = christmas || proverbs
   if (state.loadError || !state.enrollments) return <>{between}</>
   const find = (plan: PlanId) => state.enrollments?.find(item => item.plan === plan)
-  return <>{season && <ChristmasPlan state={state} now={now} source={source} />}
+  return <>{christmas && <ChristmasPlan state={state} now={now} source={source} />}
+  {proverbs && <ProverbsPlan state={state} now={now} />}
   {between}
   <section className="home-plans" aria-labelledby="home-plans-title">
     <div className="section-heading"><div><div className="eyebrow">PLANOS DE LEITURA</div><h2 id="home-plans-title">Leia a Bíblia em <em>ordem</em></h2></div><a className="text-link" href="#plano-de-leitura">Ver planos →</a></div>
     <div className="home-plans-grid">{planOrder.map((plan, index) => <PlanCard key={plan} plan={plan} enrollment={find(plan)} state={state} featured={!season && index === 0} />)}</div>
-    {state.actionError && state.errorPlan !== 'natal-lucas-2026' && <p role="alert" className="info">{state.actionError}</p>}
+    {state.actionError && state.errorPlan && planOrder.includes(state.errorPlan) && <p role="alert" className="info">{state.actionError}</p>}
   </section></>
 }
 
@@ -93,9 +97,10 @@ export function ReadingPlansPage({ repo, now = Date.now, source }: { repo?: Plan
   const joined = state.enrollments
   return <section className="reading-plans-page">
     <div className="section-heading"><div><div className="eyebrow">PLANOS DE LEITURA</div><h1>Leia a Bíblia em <em>ordem</em></h1><p className="muted">Escolha um ritmo. Você marca cada dia como lido e continua de onde parou. Cada dia lido soma na sua ofensiva.</p></div></div>
+    {((!christmasSeason(now()) && proverbsSeason(now())) || joined.some(item => item.plan === 'proverbios-31-dias')) && <ProverbsPlan state={state} now={now} canLeave />}
     {(christmasSeason(now()) || joined.some(item => item.plan === 'natal-lucas-2026')) && <ChristmasPlan state={state} now={now} source={source} canLeave />}
-    <div className="home-plans-grid">{planOrder.map((plan, index) => <PlanCard key={plan} plan={plan} enrollment={joined.find(item => item.plan === plan)} state={state} featured={!christmasSeason(now()) && index === 0} />)}</div>
-    {state.actionError && state.errorPlan !== 'natal-lucas-2026' && <p role="alert" className="info">{state.actionError}</p>}
+    <div className="home-plans-grid">{planOrder.map((plan, index) => <PlanCard key={plan} plan={plan} enrollment={joined.find(item => item.plan === plan)} state={state} featured={!christmasSeason(now()) && !proverbsSeason(now()) && index === 0} />)}</div>
+    {state.actionError && state.errorPlan && planOrder.includes(state.errorPlan) && <p role="alert" className="info">{state.actionError}</p>}
     {planOrder.map(plan => { const enrollment = joined.find(item => item.plan === plan); return enrollment ? <div key={plan}>
       <UpcomingDays enrollment={enrollment} state={state} />
       {confirming === plan
