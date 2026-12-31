@@ -12,6 +12,8 @@ import { ShareDevotional } from './ShareDevotional'
 import { PrayerCapsuleForm } from './PrayerCapsuleForm'
 import { PrayerDueCards } from './PrayerDueCards'
 import { HomeBereia } from './HomeBereia'
+import { PharosHighlight } from './PharosHighlight'
+import { NewsPopup } from './NewsPopup'
 import { SeasonBadge } from '../seasonal/SeasonBadge'
 import { HomeReadingPlans } from './ReadingPlans'
 import { HomeWrapped } from './CoramWrapped'
@@ -113,6 +115,8 @@ function Library({ userId, name, page, embedded }: { userId: string; name: strin
       <ConsistencySection userId={userId} refreshKey={attempt} compact
         lead={<><div className="eyebrow">HOJE NA PRESENÇA</div><h1>{name ? `Bem-vindo, ${name}!` : 'Que bom ter você aqui.'}</h1><p className="home-date">{displayDate(now.toISOString())} · Horário de Brasília</p></>}
         cta={today ? (completions.some(value => value.source_devotional_id === today.id) ? <span className="home-done">✓ Concluído hoje</span> : <button type="button" className="home-cta" disabled={opening} onClick={() => open(today.id)}>Concluir hoje</button>) : undefined} />
+      <NewsPopup userId={userId} />
+      <PharosHighlight />
       {/* Ordem: destaque de Natal, devocional do dia (e o check-in), avisos de oração e recap, e só então os outros planos. */}
       <HomeReadingPlans key={userId} between={<>
       {today ? <div className="home-grid">
