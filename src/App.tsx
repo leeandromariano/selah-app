@@ -45,7 +45,6 @@ import { BottomNav, StreakBadge, TopNav } from './components/GlobalNav'
 import { useViewport } from './components/navigation'
 
 // CORAM // PHAROS carrega só quando a pessoa abre o jogo: o motor e o canvas não entram no pacote principal.
-import { LogosSoon } from './game/logos/LogosSoon'
 const LogosPage = lazy(() => import('./game/logos/LogosPage'))
 // Begod (mini-game de Natal): aberto a todas as contas; fica como destaque, fora da lista de jogos da Bereia.
 const BegodPage = lazy(() => import('./components/games/BegodChristmasJourney'))
@@ -66,11 +65,6 @@ function route() {
 
 function AppContent() {
   const auth = useAuth()
-  // quem já foi confirmado OWNER não perde o jogo no meio da partida se a verificação de acesso for refeita (ex.: renovação da sessão)
-  const [ownerSeen, setOwnerSeen] = useState(false)
-  if (auth.owner && !ownerSeen) setOwnerSeen(true)
-  else if (!auth.session && ownerSeen) setOwnerSeen(false)
-  const logosOpen = auth.owner || (auth.ownerLoading && ownerSeen)
   const [loggingOut, setLoggingOut] = useState(false)
   const [requestedPage, setPage] = useState(route)
   const [menuOpen, setMenuOpen] = useState(false)
@@ -100,7 +94,7 @@ function AppContent() {
     window.addEventListener('keydown', close)
     return () => window.removeEventListener('keydown', close)
   }, [menuOpen])
-  const immersive = page === 'bereia/logos' && logosOpen
+  const immersive = page === 'bereia/logos'
   // o tema só vale para quem está com a conta aberta, nas quatro telas definidas na configuração
   const season = showNavigation ? seasonScreen(page) : undefined
   return <div className="app" data-immersive={immersive || undefined} data-season={season}>{season && showSnowfall(page) && <SnowfallOverlay />}<a className="skip-link" href="#main-content" onClick={e => { e.preventDefault(); document.getElementById('main-content')?.focus() }}>Ir para o conteúdo</a><div className="main-shell"><header><button type="button" className="menu-toggle" aria-label={menuOpen ? 'Fechar menu' : 'Abrir menu'} aria-expanded={menuOpen} aria-controls="menu-panel" onClick={() => setMenuOpen(o => !o)}><span /><span /><span /></button><a className="header-brand" href="#inicio"><BrandLogo /><b>CORAM</b></a>{showNavigation && viewport && <StreakBadge page={page} />}{showNavigation && viewport === 'desktop' && <TopNav page={page} extras={[...(auth.admin ? [{ id: 'admin', name: 'Painel administrativo' }] : []), ...(auth.owner ? [{ id: 'owner', name: 'Painel OWNER' }] : []), ...(auth.publisher ? [{ id: 'publicador', name: 'Espaço PUBLICADOR' }] : [])]} />}<span className="header-note">Um encontro diário com a Palavra.</span>{auth.session && !auth.googleOnboardingLoading && !auth.googleOnboardingPending && !auth.googleOnboardingError && <><PrayerDueNotice page={page} />{viewport !== 'mobile' && <><a href="#perfil">Meu perfil</a><a href="#configuracoes">Configurações</a></>}</>}{auth.loading ? <span>Carregando sessão…</span> : auth.session ? (viewport !== 'mobile' && <button className="text-link" disabled={loggingOut} onClick={async () => { setLoggingOut(true); await auth.logout(); setLoggingOut(false) }}>Sair</button>) : <a href="#login">Entrar ↗</a>}</header>{auth.session && !auth.googleOnboardingLoading && !auth.googleOnboardingPending && !auth.googleOnboardingError && <NotificationInvite page={page} />}{menuOpen && <><div className="menu-backdrop" onClick={() => setMenuOpen(false)} /><div className="menu-drawer" id="menu-panel"><div className="menu-top"><button type="button" className="menu-back" aria-label="Voltar" onClick={() => setMenuOpen(false)}><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6" /></svg></button><a className="brand" href="#inicio" onClick={() => setMenuOpen(false)}><BrandLogo /><span>CORAM<small>MENOS ROTINA. MAIS PRESENÇA.</small></span></a></div><AppearanceControl />{showNavigation && <><div className="nav-label">SEU MOMENTO COM DEUS</div><nav id="main-menu" aria-label="Navegação principal">{[{ id: 'inicio', name: 'Início', icon: 'home' }, { id: 'historico', name: 'Devocionais', icon: 'book' }, { id: 'biblia', name: 'Bíblia', icon: 'bible' }, { id: 'bereia', name: 'Bereia', icon: 'gamepad' }, { id: 'minha-jornada', name: 'Minha Jornada', icon: 'chart' }, ...(auth.admin ? [{ id: 'admin', name: 'Painel administrativo', icon: 'grid' }] : [])].map(n => <a className={page === n.id || (page.startsWith('leitura') && n.id === 'historico') || (page.startsWith('biblia/') && n.id === 'biblia') || (page.startsWith('bereia/') && n.id === 'bereia') ? 'nav-item active' : 'nav-item'} href={`#${n.id}`} key={n.id} onClick={() => setMenuOpen(false)} aria-current={page === n.id || (page.startsWith('biblia/') && n.id === 'biblia') || (page.startsWith('bereia/') && n.id === 'bereia') ? 'page' : undefined}><Icon name={n.icon} />{n.name}</a>)}{auth.owner && <a className={page === 'owner' || page.startsWith('owner/') ? 'nav-item active' : 'nav-item'} href="#owner" onClick={() => setMenuOpen(false)} aria-current={page === 'owner' || page.startsWith('owner/') ? 'page' : undefined}><Icon name="crown" />Painel OWNER</a>}{auth.publisher && <a className={page === 'publicador' ? 'nav-item active' : 'nav-item'} href="#publicador" onClick={() => setMenuOpen(false)} aria-current={page === 'publicador' ? 'page' : undefined}><Icon name="book" />Espaço PUBLICADOR</a>}</nav>{viewport === 'mobile' && <div className="menu-account"><a className="nav-item" href="#perfil" onClick={() => setMenuOpen(false)}>Meu perfil</a><a className="nav-item" href="#configuracoes" onClick={() => setMenuOpen(false)}>Configurações</a><button type="button" className="nav-item" disabled={loggingOut} onClick={async () => { setLoggingOut(true); await auth.logout(); setLoggingOut(false) }}>Sair</button></div>}</>}<div className="side-quote"><span>“</span><p>Aquietai-vos e sabei<br />que eu sou Deus.</p><small>SALMOS 46:10</small><i /></div><div className="side-bottom"><span /> Um pouco de fé, todos os dias.<small>Feito para cultivar o que importa.</small></div></div></>}<main id="main-content" tabIndex={-1}>{auth.error && <div role="alert" className="info">{auth.error}</div>}
@@ -111,10 +105,10 @@ function AppContent() {
     {page === 'configuracoes' && <ReminderSettings />}
     {page === 'privacidade' && <PrivacyPolicy />}
     {page === 'minha-jornada' && <JourneyPage />}
-    {page === 'bereia' && <BereiaHub logosOpen={logosOpen} />}
+    {page === 'bereia' && <BereiaHub />}
     {page === 'plano-de-leitura' && <ReadingPlansPage />}
     {(page === 'recap' || page.startsWith('recap/')) && <CoramWrapped page={page} />}
-    {page === 'bereia/logos' && (logosOpen ? <Suspense fallback={<p role="status">Abrindo o CORAM // PHAROS…</p>}><LogosPage /></Suspense> : auth.ownerLoading ? <p role="status">Verificando acesso…</p> : <LogosSoon />)}
+    {page === 'bereia/logos' && <Suspense fallback={<p role="status">Abrindo o CORAM // PHAROS…</p>}><LogosPage /></Suspense>}
     {page === 'bereia/begod' && <Suspense fallback={<p role="status">Abrindo o Begod…</p>}><BegodPage /></Suspense>}
     {(gameArts[page] || duelCode) && <div className="game-v2" data-art={gameArts[page] ?? 'duelo'}>
       {page === 'bereia/duelo' && <DuelHub />}

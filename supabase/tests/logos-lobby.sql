@@ -151,11 +151,10 @@ select pg_temp.denied($$select pg_temp.play_run('farol', 0, 5, 20, true)$$, 'ven
 -- o jogador não lê nem escreve sessões direto
 select pg_temp.denied($$select count(*) from public.logos_sessions$$, 'sessões não são legíveis direto');
 select pg_temp.denied($$update public.logos_sessions set started_at = now() - interval '1 day'$$, 'o jogador não mexe no relógio da sessão');
--- por enquanto só o OWNER joga: os demais recebem "em breve" e não abrem partida
+-- aberto a todas as contas: quem não é OWNER também abre partida
 select pg_temp.as_guest('cris');
-select pg_temp.denied($$select public.logos_session_start('vigilia')$$, 'quem não é OWNER não abre partida (vigília)');
-select pg_temp.denied($$select public.logos_session_start('historia', 1)$$, 'quem não é OWNER não abre a campanha');
+select public.logos_session_start('vigilia');
 reset role;
-select pg_temp.ok((select count(*) = 0 from public.logos_sessions where user_id = (select id from logos_fixture where role_name = 'cris')), 'nenhuma sessão criada para quem não é OWNER');
+select pg_temp.ok((select count(*) = 1 from public.logos_sessions where user_id = (select id from logos_fixture where role_name = 'cris')), 'conta comum abre partida');
 select count(*) as verificacoes from logos_checks;
 rollback;

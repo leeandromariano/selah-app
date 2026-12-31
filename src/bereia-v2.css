@@ -47,5 +47,4 @@
 }
 @media (prefers-reduced-motion: reduce) { .logos-hero { transition: none; } }
 
-.logos-hero-soon { cursor: default; border-color: rgba(255, 122, 46, .28); filter: saturate(.7); box-shadow: none; } .logos-hero-soon:hover { border-color: rgba(255, 122, 46, .28); box-shadow: none; } .logos-hero-soon .logos-hero-go { background: rgba(255, 255, 255, .06); border-color: rgba(255, 255, 255, .18); color: #c9bcae; }
 .logos-soon { display: grid; gap: 6px; max-width: 520px; margin: 40px auto; }
