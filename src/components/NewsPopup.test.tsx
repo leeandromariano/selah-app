@@ -10,8 +10,8 @@ describe('pop-up de novidades', () => {
   it('anuncia o plano e o jogo, fecha com Escape e não volta', async () => {
     const first = render(<NewsPopup userId="u1" now={january} />)
     expect(screen.getByRole('dialog')).toHaveTextContent('Sabedoria para o Ano Novo')
-    expect(screen.getByRole('link', { name: 'Ver o plano' })).toHaveAttribute('href', '#plano-de-leitura')
-    expect(screen.getByRole('link', { name: 'Jogar agora' })).toHaveAttribute('href', '#bereia/logos')
+    expect(screen.getByRole('link', { name: /Sabedoria para o Ano Novo/ })).toHaveAttribute('href', '#plano-de-leitura')
+    expect(screen.getByRole('link', { name: /PHAROS/ })).toHaveAttribute('href', '#bereia/logos')
     await userEvent.setup().keyboard('{Escape}')
     expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
     first.unmount()
