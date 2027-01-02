@@ -35,6 +35,22 @@ describe('fronteira das métricas pessoais', () => {
   ])('não inventa números para resposta inválida (%j)', async data => {
     await expect(setup(data).repository.snapshot()).rejects.toThrow('Invalid consistency')
   })
+  it('aceita dias só de plano de leitura e normaliza respostas antigas, sem o campo novo', async () => {
+    const full = consistencyFixture({ status: 'completed_today', today_completed: true, current_streak: 1, best_streak: 1, total_days: 1, total_devotionals: 0, total_plan_reads: 1, last_completed_day: '2026-10-28' })
+    full.days = full.days.map(day => day.date === '2026-10-28' ? { ...day, plan_reads: 1 } : day)
+    expect((await setup(full).repository.snapshot()).total_plan_reads).toBe(1)
+    const old = consistencyFixture({ total_days: 1, total_devotionals: 1, status: 'pending_today', current_streak: 1, best_streak: 1, last_completed_day: '2026-10-27' })
+    const parsed = await setup(old).repository.snapshot()
+    expect(parsed.total_plan_reads).toBe(0)
+    expect(parsed.days.every(day => day.plan_reads === 0)).toBe(true)
+  })
+  it('recusa leitura de plano em data futura ou com contagem negativa', async () => {
+    for (const bad of [{ date: '2026-10-29', completions: 0, plan_reads: 1 }, { date: '2026-10-01', completions: 0, plan_reads: -1 }]) {
+      const value = consistencyFixture()
+      value.days = value.days.map(day => day.date === bad.date ? bad : day)
+      await expect(setup(value).repository.snapshot()).rejects.toThrow('Invalid consistency')
+    }
+  })
   it('não aceita um mês diferente do pedido', async () => {
     await expect(setup().repository.snapshot('2026-09-01')).rejects.toThrow('Unexpected calendar selection')
   })

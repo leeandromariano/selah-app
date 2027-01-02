@@ -20,7 +20,10 @@ describe('Conquistas e desafios pessoais', () => {
     expect(screen.getAllByText('Alcançado')).toHaveLength(2)
     expect(screen.getAllByText('Próximo marco')).toHaveLength(4)
     expect(screen.getByText(/Nenhum desafio iniciado/)).toBeVisible()
-    expect(supabase.rpc).toHaveBeenCalledExactlyOnceWith('get_my_journey_rewards', {})
+    expect(supabase.rpc).toHaveBeenCalledTimes(2)
+    expect(supabase.rpc).toHaveBeenCalledWith('get_my_journey_rewards', {})
+    expect(supabase.rpc).toHaveBeenCalledWith('get_my_special_achievements', {})
+    expect(screen.getByText(/Conclua o Especial de Natal em Lucas/)).toBeVisible()
   })
   it.each([3, 5, 7])('inicia meta voluntária de %i dias e mostra resultado autorizado', async target => {
     respond(); const user = userEvent.setup(); render(<JourneyRewards userId="fiction-one" />)
@@ -89,7 +92,48 @@ describe('Conquistas e desafios pessoais', () => {
     respond(fixture({ challenges: [{ week_start: '2026-10-26', target: 3, days: 3, status: 'completed' }] }))
     fireEvent.focus(window)
     expect(await screen.findByText('Concluído · 3 de 3 dias distintos')).toBeVisible()
-    expect(vi.mocked(supabase.rpc).mock.calls.every(([name]) => name === 'get_my_journey_rewards')).toBe(true)
+    expect(vi.mocked(supabase.rpc).mock.calls.every(([name]) => name === 'get_my_journey_rewards' || name === 'get_my_special_achievements')).toBe(true)
+  })
+  function respondWithBadges(earned: { key: string; earned_at: string }[]) {
+    vi.mocked(supabase.rpc).mockImplementation(((name: string) => ({ abortSignal: async () => ({ data: name === 'get_my_special_achievements' ? earned : fixture(), error: null }) })) as never)
+  }
+  const star = { key: 'begod-estrela-belem', earned_at: '2026-12-04T15:00:00Z' }
+  const luke = { key: 'natal-lucas-2026', earned_at: '2026-12-24T15:00:00Z' }
+  it('mostra só a medalha, sem descrição, mesmo quando há uma única insígnia', async () => {
+    respondWithBadges([star]); render(<JourneyRewards userId="fiction-one" />)
+    expect(await screen.findByRole('button', { name: 'Guardião da Estrela' })).toBeVisible()
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(screen.queryByText(/Decifrou os cinco enigmas/)).not.toBeInTheDocument()
+    expect(screen.queryByText(/Conquistada em/)).not.toBeInTheDocument()
+  })
+  it('abre o popup por clique e fecha pelo botão, devolvendo o foco', async () => {
+    respondWithBadges([star, luke]); const user = userEvent.setup(); render(<JourneyRewards userId="fiction-one" />)
+    const medal = await screen.findByRole('button', { name: 'História de Jesus' })
+    await user.click(medal)
+    const dialog = screen.getByRole('dialog', { name: 'História de Jesus' })
+    expect(dialog).toHaveTextContent('Concluiu os 24 capítulos de Lucas')
+    expect(dialog).toHaveTextContent('Conquistada em 24 de dezembro de 2026')
+    expect(dialog.querySelector('img')).toHaveAttribute('src', expect.stringContaining('badge-historia-de-jesus.webp'))
+    await user.click(screen.getByRole('button', { name: 'Fechar' }))
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(medal).toHaveFocus()
+  })
+  it.each(['{Enter}', ' '])('abre pelo teclado (%j) e fecha com ESC', async key => {
+    respondWithBadges([star]); const user = userEvent.setup(); render(<JourneyRewards userId="fiction-one" />)
+    const medal = await screen.findByRole('button', { name: 'Guardião da Estrela' })
+    medal.focus(); await user.keyboard(key)
+    expect(screen.getByRole('dialog', { name: 'Guardião da Estrela' })).toHaveTextContent('Conquistada em 04 de dezembro de 2026')
+    await user.keyboard('{Escape}')
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
+    expect(medal).toHaveFocus()
+  })
+  it('fecha ao clicar fora, mas não ao clicar dentro do popup', async () => {
+    respondWithBadges([star]); const user = userEvent.setup(); render(<JourneyRewards userId="fiction-one" />)
+    await user.click(await screen.findByRole('button', { name: 'Guardião da Estrela' }))
+    await user.click(screen.getByText(/Decifrou os cinco enigmas/))
+    expect(screen.getByRole('dialog')).toBeVisible()
+    await user.click(screen.getByRole('dialog').parentElement!)
+    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
   })
   it('valida resposta e rejeita meta manipulada antes de chamar RPC', async () => {
     expect(() => parseRewards(fixture({ challenges: [{ week_start: '2026-10-26', target: 100, days: 3, status: 'active' }] }))).toThrow()

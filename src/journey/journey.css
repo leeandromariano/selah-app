@@ -7,3 +7,26 @@
 .journey-rewards progress { width: 100%; display: block; margin-block: 1rem; accent-color: var(--accent); }
 .journey-rewards select { max-width: 100%; padding: .6rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
 .journey-rewards .actions { flex-wrap: wrap; align-items: center; }
+
+.journey-special-title { margin-block: 1rem .4rem; }
+.journey-medals { list-style: none; padding: 0; margin-bottom: 1.5rem; display: flex; flex-wrap: wrap; gap: .75rem; }
+.journey-medals li { display: flex; }
+.journey-medals button { width: 132px; display: grid; justify-items: center; align-content: start; gap: .5rem; padding: .75rem .5rem; font: inherit; font-size: .82rem; color: var(--text); background: var(--surface); border: 1px solid var(--border); border-radius: 16px; cursor: pointer; transition: border-color .2s, transform .2s; }
+.journey-medals button:hover, .journey-medals button:focus-visible { border-color: #FF5500; transform: translateY(-2px); }
+.journey-medals button:focus-visible { outline: 2px solid #FF5500; outline-offset: 2px; }
+.journey-medals.is-single button { width: 240px; max-width: 100%; padding: 1.25rem 1rem; font-size: 1rem; }
+
+.badge-popup-backdrop { position: fixed; inset: 0; z-index: 1000; display: grid; place-items: center; padding: 16px; overflow-y: auto; background: rgba(13, 14, 17, .78); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); animation: badge-fade .18s ease-out; }
+.badge-popup { position: relative; width: min(100%, 380px); display: grid; justify-items: center; gap: .6rem; padding: 2.75rem 1.5rem 1.75rem; text-align: center; color: #F4F1EA; background: rgba(22, 24, 29, .86); border: 1px solid rgba(255, 85, 0, .45); border-radius: 22px; box-shadow: 0 24px 60px rgba(0, 0, 0, .55); }
+.badge-popup .special-badge { width: min(260px, 68vw); }
+.badge-popup h3, .badge-popup p { margin: 0; color: #F4F1EA; }
+.badge-popup h3 { margin-top: .6rem; font-size: 1.35rem; }
+.badge-popup p { opacity: .82; line-height: 1.5; }
+.badge-popup strong { color: #FF5500; font-size: .86rem; }
+.badge-popup-close { position: absolute; top: 10px; right: 10px; width: 40px; height: 40px; font-size: 1.5rem; line-height: 1; color: #F4F1EA; background: rgba(255, 255, 255, .06); border: 1px solid rgba(244, 241, 234, .18); border-radius: 50%; cursor: pointer; }
+.badge-popup-close:hover, .badge-popup-close:focus-visible { border-color: #FF5500; }
+@keyframes badge-fade { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .badge-popup-backdrop { animation: none; } .journey-medals button { transition: none; } }
+.special-badge { max-width: 100%; height: auto; border-radius: 50%; }
+.special-badge.is-earned { filter: drop-shadow(0 0 10px rgba(255, 85, 0, .45)); }
+.special-badge.is-locked { filter: grayscale(1) opacity(.55); }
